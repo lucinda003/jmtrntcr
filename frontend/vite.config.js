@@ -64,14 +64,8 @@ export default defineConfig({
     // Generate sourcemaps for debugging (disable in production for security)
     sourcemap: false,
     
-    // Optimize bundle
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,  // Remove console.logs in production
-        drop_debugger: true,
-      },
-    },
+    // Optimize bundle - use default esbuild minifier (faster than terser)
+    minify: 'esbuild',
     
     // Manual chunks for better caching
     rollupOptions: {
