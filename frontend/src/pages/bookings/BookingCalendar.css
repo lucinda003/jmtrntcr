@@ -1,0 +1,725 @@
+/* Calendar - DOH Institutional Style */
+.calendar-container {
+  background: white;
+  padding: 2rem;
+  border-radius: 14px;
+  border: 2px solid var(--border-medium);
+  animation: fadeIn 0.3s ease;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.calendar-header {
+  margin-bottom: 2rem;
+}
+
+.calendar-title-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.calendar-title-section h1 {
+  margin: 0;
+  color: #000000;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.month-navigation {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.month-navigation h2 {
+  margin: 0;
+  color: #000000;
+  min-width: 200px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.calendar-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.filter-group input[type="text"] {
+  background: white;
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: all 0.15s;
+  border: 2px solid var(--border-input);
+}
+
+.filter-group input[type="text"]:focus {
+  outline: none;
+  border-color: var(--dark-teal);
+  box-shadow: 0 0 0 3px rgba(45, 122, 110, 0.1);
+}
+
+.filter-group input[type="text"]::placeholder {
+  color: var(--text-muted);
+}
+
+.legend {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #F8FAFC;
+  border-radius: 10px;
+  border: 2px solid var(--border-light);
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend-item span:last-child {
+  font-size: 0.875rem;
+  color: #000000;
+  font-weight: 600;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid;
+}
+
+.legend-color.scheduled {
+  background: var(--info-bg);
+  border-color: #BAE6FD;
+}
+
+.legend-color.ongoing {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.legend-color.completed {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.legend-color.cancelled {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+}
+
+.calendar-grid-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+}
+
+.calendar-grid {
+  border: 2px solid #000000;
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 650px;
+}
+
+
+.calendar-days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #F8FAFC;
+  border-bottom: 2px solid #000000;
+}
+
+.calendar-day-name {
+  padding: 0.875rem;
+  text-align: center;
+  font-weight: 700;
+  color: #000000;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  letter-spacing: 0.5px;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  background: #000000;
+}
+
+.calendar-day {
+  background: white;
+  min-height: 140px;
+  padding: 0.75rem;
+  position: relative;
+  transition: background-color 0.15s;
+}
+
+.calendar-day:hover {
+  background: #FAFBFC;
+}
+
+.calendar-day.empty {
+  background: #F8FAFC;
+}
+
+.calendar-day.today {
+  background: #ECFDF5;
+  border: 2px solid var(--dark-teal);
+}
+
+.calendar-day.has-scheduled {
+  background: #BAE6FD;
+}
+
+.calendar-day.has-ongoing {
+  background: #FDE68A;
+}
+
+.calendar-day.has-completed {
+  background: #A7F3D0;
+}
+
+.calendar-day.has-cancelled {
+  background: #FECDD3;
+}
+
+.day-number {
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.calendar-day.today .day-number {
+  color: #000000;
+  font-weight: 800;
+}
+
+.day-bookings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.booking-item {
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.booking-details-link {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.booking-details-link:hover {
+  transform: translateX(2px);
+}
+
+.booking-item.scheduled {
+  color: #000000;
+}
+
+.booking-item.ongoing {
+  color: #000000;
+}
+
+.booking-item.completed {
+  color: #000000;
+}
+
+.booking-item.cancelled {
+  opacity: 0.7;
+  color: #000000;
+}
+
+.booking-status-badge {
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  border: 1px solid;
+}
+
+.booking-item.scheduled .booking-status-badge {
+  background: #0EA5E9;
+  color: white;
+  border-color: #0284C7;
+}
+
+.booking-item.ongoing .booking-status-badge {
+  background: #F59E0B;
+  color: white;
+  border-color: #D97706;
+}
+
+.booking-item.completed .booking-status-badge {
+  background: #10B981;
+  color: white;
+  border-color: #059669;
+}
+
+.booking-item.cancelled .booking-status-badge {
+  background: #EF4444;
+  color: white;
+  border-color: #DC2626;
+}
+
+.booking-status-dropdown {
+  margin-bottom: 0.25rem;
+}
+
+.status-select {
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.25rem 0.375rem;
+  border-radius: 4px;
+  border: 2px solid;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.status-select:hover {
+  transform: scale(1.02);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.status-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(45, 122, 110, 0.2);
+}
+
+.status-select.scheduled {
+  background: #0EA5E9;
+  color: white;
+  border-color: #0284C7;
+}
+
+.status-select.ongoing {
+  background: #F59E0B;
+  color: white;
+  border-color: #D97706;
+}
+
+.status-select.completed {
+  background: #10B981;
+  color: white;
+  border-color: #059669;
+}
+
+.status-select.cancelled {
+  background: #EF4444;
+  color: white;
+  border-color: #DC2626;
+}
+
+.status-select option {
+  background: white;
+  color: #000000;
+  font-weight: 600;
+}
+
+.booking-customer {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.875rem;
+  color: #000000;
+}
+
+.booking-vehicle {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #000000;
+}
+
+.booking-time {
+  font-size: 0.75rem;
+  color: #000000;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.booking-more {
+  padding: 0.375rem;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--dark-teal);
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--pale-mint);
+  border-radius: 4px;
+  margin-top: 0.25rem;
+}
+
+.booking-more:hover {
+  background: var(--mint);
+}
+
+.calendar-footer {
+  margin-top: 2rem;
+  text-align: center;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--border-light);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .calendar-title-section {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .month-navigation {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .calendar-controls {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+
+  .filter-group select {
+    width: 100%;
+  }
+
+  .legend {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .calendar-day {
+    min-height: 100px;
+    padding: 0.5rem;
+  }
+
+  .booking-item {
+    font-size: 0.6875rem;
+    padding: 0.375rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .calendar-container {
+    padding: 0.75rem;
+  }
+
+  .calendar-title-section h1 {
+    font-size: 1.25rem;
+  }
+
+  .month-navigation h2 {
+    font-size: 1rem;
+    min-width: 150px;
+  }
+
+  .month-navigation .btn {
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .calendar-controls {
+    gap: 0.75rem;
+  }
+
+  .filter-group input[type="text"] {
+    min-width: 100%;
+    font-size: 16px !important;
+    padding: 0.5rem;
+  }
+
+  .filter-group input[type="text"]::placeholder {
+    font-size: 0.75rem;
+  }
+
+  .calendar-grid {
+    min-width: 650px;
+  }
+
+  .calendar-days-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .calendar-day-name {
+    padding: 0.5rem 0.125rem;
+    font-size: 0.625rem;
+  }
+
+  .calendar-day {
+    min-height: 70px;
+    padding: 0.25rem;
+  }
+
+  .day-number {
+    font-size: 0.8125rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .booking-status-badge {
+    font-size: 0.5625rem;
+    padding: 0.125rem 0.25rem;
+  }
+
+  .status-select {
+    font-size: 0.5625rem;
+    padding: 0.25rem 0.25rem;
+  }
+
+  .booking-customer {
+    font-size: 0.6875rem;
+  }
+
+  .booking-vehicle {
+    font-size: 0.625rem;
+  }
+
+  .booking-time {
+    font-size: 0.625rem;
+  }
+
+  .legend {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .legend-item {
+    font-size: 0.75rem;
+  }
+
+  .legend-color {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 480px) {
+  .calendar-container {
+    padding: 0.5rem;
+  }
+
+  .calendar-title-section {
+    gap: 0.75rem;
+  }
+
+  .calendar-title-section h1 {
+    font-size: 1.125rem;
+  }
+
+  .month-navigation {
+    gap: 0.75rem;
+  }
+
+  .month-navigation h2 {
+    font-size: 0.9375rem;
+    min-width: 120px;
+  }
+
+  .month-navigation .btn {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    height: 36px;
+  }
+
+  .filter-group input[type="text"] {
+    font-size: 14px !important;
+  }
+
+  .filter-group input[type="text"]::placeholder {
+    font-size: 0.6875rem;
+  }
+
+  .calendar-grid {
+    min-width: 550px;
+  }
+
+  .calendar-days-header {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important;
+  }
+
+  .calendar-day-name {
+    padding: 0.375rem 0.0625rem;
+    font-size: 0.5625rem;
+  }
+
+  .calendar-day {
+    min-height: 60px;
+    padding: 0.25rem;
+  }
+
+  .day-number {
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .booking-status-badge {
+    font-size: 0.5rem;
+    padding: 0.0625rem 0.25rem;
+  }
+
+  .status-select {
+    font-size: 0.5rem;
+    padding: 0.1875rem 0.25rem;
+  }
+
+  .booking-customer {
+    font-size: 0.625rem;
+  }
+
+  .booking-vehicle {
+    display: none; /* Hide vehicle info on very small screens */
+  }
+
+  .booking-time {
+    font-size: 0.5625rem;
+  }
+
+  .booking-item {
+    padding: 0.25rem;
+  }
+
+  .legend {
+    gap: 0.5rem;
+    padding: 0.5rem;
+    font-size: 0.6875rem;
+  }
+
+  .legend-item span:last-child {
+    font-size: 0.6875rem;
+  }
+
+  .legend-color {
+    width: 14px;
+    height: 14px;
+  }
+
+  .calendar-controls {
+    gap: 0.75rem;
+  }
+
+  .filter-group label {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Calendar Controls Mobile Fix */
+.search-group input {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--border-input);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  height: 40px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.vehicle-group select {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--border-input);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  height: 40px;
+  min-width: 150px;
+}
+
+@media (max-width: 1024px) {
+  .calendar-controls {
+    flex-wrap: wrap;
+  }
+  
+  .search-group,
+  .vehicle-group {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-width: 200px;
+  }
+  
+  .btn-new-booking {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .calendar-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-group,
+  .vehicle-group {
+    width: 100% !important;
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  
+  .search-group input,
+  .vehicle-group select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    font-size: 16px !important;
+    box-sizing: border-box;
+  }
+  
+  .search-group input::placeholder {
+    font-size: 0.75rem;
+  }
+  
+  .btn-new-booking {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-group input,
+  .vehicle-group select {
+    font-size: 14px !important;
+    height: 44px;
+  }
+  
+  .search-group input::placeholder {
+    font-size: 0.6875rem;
+  }
+  
+  .filter-group label {
+    font-size: 0.8125rem;
+  }
+}
