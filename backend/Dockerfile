@@ -64,5 +64,9 @@ command=nginx -g "daemon off;" \n\
 autostart=true \n\
 autorestart=true' > /etc/supervisor/conf.d/supervisord.conf
 
-# Start supervisor
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+# Copy and setup entrypoint script
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Start with entrypoint (runs migrations then supervisor)
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
