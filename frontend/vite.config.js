@@ -64,8 +64,8 @@ export default defineConfig({
     // Generate sourcemaps for debugging (disable in production for security)
     sourcemap: false,
     
-    // Optimize bundle - use default esbuild minifier (faster than terser)
-    minify: 'esbuild',
+    // Optimize bundle - use default minifier
+    minify: true,
     
     // Manual chunks for better caching
     rollupOptions: {
