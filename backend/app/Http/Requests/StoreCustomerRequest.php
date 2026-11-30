@@ -21,8 +21,26 @@ public function rules()
         'name' => 'required|string|max:255',
         'contact_number' => 'required|string|max:255',
         'email' => 'nullable|email|max:255',
-        'notes' => 'nullable|string',
+        'notes' => 'nullable|string|max:5000',
     ];
+}
+
+/**
+ * Prepare the data for validation.
+ */
+protected function prepareForValidation()
+{
+    // Sanitize text inputs to prevent XSS
+    if ($this->has('notes')) {
+        $this->merge([
+            'notes' => strip_tags($this->notes),
+        ]);
+    }
+    if ($this->has('name')) {
+        $this->merge([
+            'name' => strip_tags($this->name),
+        ]);
+    }
 }
 
 }

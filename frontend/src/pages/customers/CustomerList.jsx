@@ -15,7 +15,8 @@ function CustomerList() {
     try {
       setLoading(true);
       const response = await api.get('/customers');
-      setCustomers(response.data);
+      // Handle both paginated and non-paginated responses
+      setCustomers(response.data.data || response.data);
       setError(null);
     } catch (err) {
       setError('Failed to load customers');

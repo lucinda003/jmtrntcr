@@ -15,7 +15,8 @@ function VehicleList() {
     try {
       setLoading(true);
       const response = await api.get('/vehicles');
-      setVehicles(response.data);
+      // Handle both paginated and non-paginated responses
+      setVehicles(response.data.data || response.data);
       setError(null);
     } catch (err) {
       setError('Failed to load vehicles');

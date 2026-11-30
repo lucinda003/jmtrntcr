@@ -18,7 +18,8 @@ function BookingList() {
   const fetchVehicles = async () => {
     try {
       const response = await api.get('/vehicles');
-      setVehicles(response.data);
+      // Handle both paginated and non-paginated responses
+      setVehicles(response.data.data || response.data);
     } catch (err) {
       console.error('Failed to load vehicles:', err);
     }
@@ -32,7 +33,8 @@ function BookingList() {
       if (vehicleFilter) params.vehicle_id = vehicleFilter;
 
       const response = await api.get('/bookings', { params });
-      setBookings(response.data);
+      // Handle both paginated and non-paginated responses
+      setBookings(response.data.data || response.data);
       setError(null);
     } catch (err) {
       setError('Failed to load bookings');

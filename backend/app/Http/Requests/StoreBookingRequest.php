@@ -24,8 +24,26 @@ class StoreBookingRequest extends FormRequest
             'discount' => 'nullable|numeric|min:0',
             'additional_charges' => 'nullable|numeric|min:0',
             'status' => 'nullable|in:scheduled,ongoing,completed,cancelled',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:5000',
         ];
+    }
+    
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation()
+    {
+        // Sanitize text inputs to prevent XSS
+        if ($this->has('notes')) {
+            $this->merge([
+                'notes' => strip_tags($this->notes),
+            ]);
+        }
+        if ($this->has('destination')) {
+            $this->merge([
+                'destination' => strip_tags($this->destination),
+            ]);
+        }
     }
 
     public function withValidator($validator)
