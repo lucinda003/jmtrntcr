@@ -21,9 +21,27 @@ public function rules()
         'name' => 'required|string|max:255',
         'plate_number' => 'required|string|unique:vehicles,plate_number|max:255',
         'status' => 'required|in:available,maintenance,inactive',
-        'notes' => 'nullable|string',
+        'notes' => 'nullable|string|max:5000',
         'odometer' => 'nullable|integer|min:0',
     ];
+}
+
+/**
+ * Prepare the data for validation.
+ */
+protected function prepareForValidation()
+{
+    // Sanitize text inputs to prevent XSS
+    if ($this->has('notes')) {
+        $this->merge([
+            'notes' => strip_tags($this->notes),
+        ]);
+    }
+    if ($this->has('name')) {
+        $this->merge([
+            'name' => strip_tags($this->name),
+        ]);
+    }
 }
 
 }

@@ -20,16 +20,19 @@ function Dashboard() {
     try {
       setLoading(true);
       const vehiclesRes = await api.get('/vehicles');
-      const vehicles = vehiclesRes.data;
+      // Handle both paginated and non-paginated responses
+      const vehicles = vehiclesRes.data.data || vehiclesRes.data;
       
       const customersRes = await api.get('/customers');
+      const customers = customersRes.data.data || customersRes.data;
+      
       const bookingsRes = await api.get('/bookings');
-      const bookings = bookingsRes.data;
+      const bookings = bookingsRes.data.data || bookingsRes.data;
 
       setStats({
         totalVehicles: vehicles.length,
         availableVehicles: vehicles.filter(v => v.status === 'available').length,
-        totalCustomers: customersRes.data.length,
+        totalCustomers: customers.length,
         activeBookings: bookings.filter(b => b.status === 'scheduled' || b.status === 'ongoing').length,
       });
 

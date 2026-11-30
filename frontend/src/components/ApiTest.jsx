@@ -12,10 +12,8 @@ function ApiTest() {
     try {
       const response = await api.get('/vehicles');
       setVehicles(response.data.data || response.data);
-      console.log('✅ API call successful:', response.data);
     } catch (err) {
       setError(err.message);
-      console.error('❌ API call failed:', err);
     } finally {
       setLoading(false);
     }

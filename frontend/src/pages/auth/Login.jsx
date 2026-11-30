@@ -89,7 +89,7 @@ function Login() {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder="superadmin@jmt.com"
+              placeholder="Enter your email"
               required
               autoFocus
             />
@@ -118,20 +118,21 @@ function Login() {
           </button>
         </form>
 
-        <div style={{
-          marginTop: '1.5rem',
-          padding: '1rem',
-          background: 'var(--pale-mint)',
-          borderRadius: '8px',
-          fontSize: '0.8125rem',
-          color: 'var(--text-secondary)',
-        }}>
-          <strong style={{ display: 'block', marginBottom: '0.5rem', color: '#000000' }}>
-            Default Accounts:
-          </strong>
-          <div>Super Admin: superadmin@jmt.com / password123</div>
-          <div>Admin: admin@jmt.com / password123</div>
-        </div>
+        {process.env.NODE_ENV === 'development' && (
+          <div style={{
+            marginTop: '1.5rem',
+            padding: '1rem',
+            background: 'var(--pale-mint)',
+            borderRadius: '8px',
+            fontSize: '0.8125rem',
+            color: 'var(--text-secondary)',
+          }}>
+            <strong style={{ display: 'block', marginBottom: '0.5rem', color: '#000000' }}>
+              Development Mode
+            </strong>
+            <div>Contact your administrator for login credentials</div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -56,7 +56,7 @@ function Layout() {
                 className="btn btn-secondary btn-sm"
                 style={{ whiteSpace: 'nowrap' }}
               >
-                Logout ({user?.name})
+                Logout
               </button>
             </li>
           </ul>

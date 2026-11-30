@@ -40,10 +40,12 @@ function BookingForm() {
   const fetchVehicles = async () => {
     try {
       const response = await api.get('/vehicles');
+      // Handle both paginated and non-paginated responses
+      const vehiclesData = response.data.data || response.data;
       if (!isEditMode) {
-        setVehicles(response.data.filter(v => v.status === 'available'));
+        setVehicles(vehiclesData.filter(v => v.status === 'available'));
       } else {
-        setVehicles(response.data);
+        setVehicles(vehiclesData);
       }
     } catch (error) {
       console.error('Failed to load vehicles:', error);

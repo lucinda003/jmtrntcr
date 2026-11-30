@@ -19,7 +19,8 @@ class CustomerController extends Controller
             $query->where('user_id', $request->user()->id);
         }
         
-        $customers = $query->get();
+        // Add pagination (15 items per page)
+        $customers = $query->paginate(15);
         return response()->json($customers);
     }
 
