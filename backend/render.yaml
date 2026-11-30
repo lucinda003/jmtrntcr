@@ -1,0 +1,17 @@
+# Render Blueprint for JMT Car Rental Backend
+services:
+  - type: web
+    name: jmt-rental-api
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile.render
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: LOG_CHANNEL
+        value: stderr
