@@ -19,6 +19,8 @@ function BookingForm() {
     scheduled_pickup: '',
     scheduled_return: '',
     rental_fee: '',
+    reservation_fee: '0',
+    carwash_fee: '0',
     discount: '0',
     additional_charges: '0',
     status: 'scheduled',
@@ -72,6 +74,8 @@ function BookingForm() {
         scheduled_pickup: formatDateForInput(booking.scheduled_pickup),
         scheduled_return: formatDateForInput(booking.scheduled_return),
         rental_fee: booking.rental_fee || '',
+        reservation_fee: booking.reservation_fee || '0',
+        carwash_fee: booking.carwash_fee || '0',
         discount: booking.discount || '0',
         additional_charges: booking.additional_charges || '0',
         status: booking.status || 'scheduled',
@@ -102,9 +106,11 @@ function BookingForm() {
 
   const calculateTotal = () => {
     const fee = parseFloat(formData.rental_fee) || 0;
+    const reservation = parseFloat(formData.reservation_fee) || 0;
+    const carwash = parseFloat(formData.carwash_fee) || 0;
     const discount = parseFloat(formData.discount) || 0;
     const additional = parseFloat(formData.additional_charges) || 0;
-    return fee - discount + additional;
+    return fee + reservation + carwash - discount + additional;
   };
 
   const handleSubmit = async (e) => {
@@ -147,6 +153,8 @@ function BookingForm() {
         scheduled_pickup: formData.scheduled_pickup,
         scheduled_return: formData.scheduled_return,
         rental_fee: formData.rental_fee,
+        reservation_fee: formData.reservation_fee,
+        carwash_fee: formData.carwash_fee,
         discount: formData.discount,
         additional_charges: formData.additional_charges,
         status: formData.status,
@@ -225,7 +233,7 @@ function BookingForm() {
               {errors.contact_number && <span className="error-message">{errors.contact_number[0]}</span>}
             </div>
 
-            <div className="form-group">
+            <div className="form-group" style={{ display: 'none' }}>
               <label htmlFor="customer_email">Email (Optional)</label>
               <input
                 type="email"
@@ -335,14 +343,48 @@ function BookingForm() {
                 value={formData.rental_fee}
                 onChange={handleChange}
                 className={errors.rental_fee ? 'error' : ''}
-                placeholder="0.00"
-                step="0.01"
+                placeholder="0"
+                step="1"
                 min="0"
                 required
               />
               {errors.rental_fee && <span className="error-message">{errors.rental_fee[0]}</span>}
             </div>
 
+            <div className="form-group">
+              <label htmlFor="reservation_fee">Reservation Fee (₱)</label>
+              <input
+                type="number"
+                id="reservation_fee"
+                name="reservation_fee"
+                value={formData.reservation_fee}
+                onChange={handleChange}
+                className={errors.reservation_fee ? 'error' : ''}
+                placeholder="0"
+                step="1"
+                min="0"
+              />
+              {errors.reservation_fee && <span className="error-message">{errors.reservation_fee[0]}</span>}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="carwash_fee">Carwash Fee (₱)</label>
+              <input
+                type="number"
+                id="carwash_fee"
+                name="carwash_fee"
+                value={formData.carwash_fee}
+                onChange={handleChange}
+                className={errors.carwash_fee ? 'error' : ''}
+                placeholder="0"
+                step="1"
+                min="0"
+              />
+              {errors.carwash_fee && <span className="error-message">{errors.carwash_fee[0]}</span>}
+            </div>
+          </div>
+
+          <div className="form-row">
             <div className="form-group">
               <label htmlFor="discount">Discount (₱)</label>
               <input
@@ -352,8 +394,8 @@ function BookingForm() {
                 value={formData.discount}
                 onChange={handleChange}
                 className={errors.discount ? 'error' : ''}
-                placeholder="0.00"
-                step="0.01"
+                placeholder="0"
+                step="1"
                 min="0"
               />
               {errors.discount && <span className="error-message">{errors.discount[0]}</span>}
@@ -368,8 +410,8 @@ function BookingForm() {
                 value={formData.additional_charges}
                 onChange={handleChange}
                 className={errors.additional_charges ? 'error' : ''}
-                placeholder="0.00"
-                step="0.01"
+                placeholder="0"
+                step="1"
                 min="0"
               />
               {errors.additional_charges && <span className="error-message">{errors.additional_charges[0]}</span>}
@@ -377,7 +419,7 @@ function BookingForm() {
           </div>
 
           <div className="total-display">
-            <strong>Total Amount: ₱{calculateTotal().toFixed(2)}</strong>
+            <strong>Total Amount: ₱{calculateTotal().toFixed(0)}</strong>
           </div>
         </div>
 

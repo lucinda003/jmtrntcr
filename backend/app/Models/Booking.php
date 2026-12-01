@@ -25,6 +25,8 @@ class Booking extends Model
         'scheduled_pickup',
         'scheduled_return',
         'rental_fee',
+        'reservation_fee',
+        'carwash_fee',
         'discount',
         'additional_charges',
         'status',
@@ -35,6 +37,8 @@ class Booking extends Model
         'scheduled_pickup' => 'datetime',
         'scheduled_return' => 'datetime',
         'rental_fee' => 'decimal:2',
+        'reservation_fee' => 'decimal:2',
+        'carwash_fee' => 'decimal:2',
         'discount' => 'decimal:2',
         'additional_charges' => 'decimal:2',
     ];
@@ -59,7 +63,7 @@ class Booking extends Model
 
     public function getTotalAmountAttribute()
     {
-        return $this->rental_fee - $this->discount + $this->additional_charges;
+        return $this->rental_fee + $this->reservation_fee + $this->carwash_fee - $this->discount + $this->additional_charges;
     }
 
     // Scope for filtering active bookings
