@@ -19,7 +19,7 @@ public function rules()
 {
     return [
         'name' => 'required|string|max:255',
-        'contact_number' => 'required|string|max:255',
+        'contact_number' => 'nullable|string|max:255',
         'email' => 'nullable|email|max:255',
         'notes' => 'nullable|string|max:5000',
     ];
