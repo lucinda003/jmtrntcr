@@ -113,13 +113,20 @@ function BookingForm() {
     setErrors({});
 
     try {
-      // First, create or get customer
       let customerId;
       
       if (isEditMode) {
-        // For edit mode, just use existing customer
+        // For edit mode, get existing customer and update their info
         const bookingResponse = await api.get(`/bookings/${id}`);
         customerId = bookingResponse.data.customer_id;
+        
+        // Update customer information
+        const customerData = {
+          name: formData.customer_name,
+          contact_number: formData.customer_contact,
+          email: formData.customer_email || null,
+        };
+        await api.put(`/customers/${customerId}`, customerData);
       } else {
         // For new booking, create customer first
         const customerData = {
@@ -198,7 +205,6 @@ function BookingForm() {
               className={errors.name ? 'error' : ''}
               placeholder="e.g., Juan dela Cruz"
               required
-              disabled={isEditMode}
             />
             {errors.name && <span className="error-message">{errors.name[0]}</span>}
           </div>
@@ -215,7 +221,6 @@ function BookingForm() {
                 className={errors.contact_number ? 'error' : ''}
                 placeholder="e.g., 0917-123-4567"
                 required
-                disabled={isEditMode}
               />
               {errors.contact_number && <span className="error-message">{errors.contact_number[0]}</span>}
             </div>
@@ -230,7 +235,6 @@ function BookingForm() {
                 onChange={handleChange}
                 className={errors.email ? 'error' : ''}
                 placeholder="e.g., juan@example.com"
-                disabled={isEditMode}
               />
               {errors.email && <span className="error-message">{errors.email[0]}</span>}
             </div>

@@ -1,0 +1,31 @@
+# Fly.io configuration for JMT Car Rental Frontend (React)
+
+app = "jmt-rental-app"
+primary_region = "sin"  # Singapore region (closest to Philippines)
+
+[build]
+  dockerfile = "Dockerfile"
+  [build.args]
+    VITE_API_URL = "https://jmt-rental-api.fly.dev/api"
+
+[env]
+  VITE_APP_NAME = "JMT Car Rental"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"  # Keep always running (no cold starts)
+  auto_start_machines = true
+  min_machines_running = 1
+  
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"  # Free tier: 256MB RAM
+  memory = "256mb"
+  cpus = 1
