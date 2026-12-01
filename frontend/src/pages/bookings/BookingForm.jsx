@@ -232,7 +232,7 @@ function BookingForm() {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="customer_contact">Contact Number *</label>
+              <label htmlFor="customer_contact">Contact Number</label>
               <input
                 type="text"
                 id="customer_contact"
@@ -241,7 +241,6 @@ function BookingForm() {
                 onChange={handleChange}
                 className={errors.contact_number ? 'error' : ''}
                 placeholder="e.g., 0917-123-4567"
-                required
               />
               {errors.contact_number && <span className="error-message">{errors.contact_number[0]}</span>}
             </div>

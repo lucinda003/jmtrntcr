@@ -106,7 +106,7 @@ function CustomerForm() {
 
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="contact_number">Contact Number *</label>
+            <label htmlFor="contact_number">Contact Number</label>
             <input
               type="text"
               id="contact_number"
@@ -115,7 +115,6 @@ function CustomerForm() {
               onChange={handleChange}
               className={errors.contact_number ? 'error' : ''}
               placeholder="e.g., 0917-123-4567"
-              required
             />
             {errors.contact_number && <span className="error-message">{errors.contact_number[0]}</span>}
           </div>

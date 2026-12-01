@@ -32,8 +32,8 @@ class UpdateCustomerRequest extends FormRequest
 
         return [
             'name' => 'required|string|max:255',
-            'contact_number' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:customers,email,' . $customerId,
+            'contact_number' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255|unique:customers,email,' . $customerId,
             'notes' => 'nullable|string|max:5000',
         ];
     }
