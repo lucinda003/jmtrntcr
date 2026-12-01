@@ -32,6 +32,18 @@ function BookingForm() {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // Helper functions for thousand separator formatting
+  const formatNumber = (num) => {
+    if (!num && num !== 0) return '';
+    const numStr = num.toString().replace(/,/g, '');
+    return parseInt(numStr).toLocaleString('en-US');
+  };
+
+  const parseNumber = (str) => {
+    if (!str) return '0';
+    return str.toString().replace(/,/g, '');
+  };
+
   useEffect(() => {
     fetchVehicles();
     if (isEditMode) {
@@ -73,11 +85,11 @@ function BookingForm() {
         destination: booking.destination || '',
         scheduled_pickup: formatDateForInput(booking.scheduled_pickup),
         scheduled_return: formatDateForInput(booking.scheduled_return),
-        rental_fee: Math.round(booking.rental_fee || 0).toString(),
-        reservation_fee: Math.round(booking.reservation_fee || 0).toString(),
-        carwash_fee: Math.round(booking.carwash_fee || 0).toString(),
-        discount: Math.round(booking.discount || 0).toString(),
-        additional_charges: Math.round(booking.additional_charges || 0).toString(),
+        rental_fee: formatNumber(Math.round(booking.rental_fee || 0)),
+        reservation_fee: formatNumber(Math.round(booking.reservation_fee || 0)),
+        carwash_fee: formatNumber(Math.round(booking.carwash_fee || 0)),
+        discount: formatNumber(Math.round(booking.discount || 0)),
+        additional_charges: formatNumber(Math.round(booking.additional_charges || 0)),
         status: booking.status || 'scheduled',
         notes: booking.notes || '',
       });
@@ -91,6 +103,7 @@ function BookingForm() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    
     setFormData(prev => ({
       ...prev,
       [name]: value
@@ -105,11 +118,11 @@ function BookingForm() {
   };
 
   const calculateTotal = () => {
-    const fee = parseFloat(formData.rental_fee) || 0;
-    const reservation = parseFloat(formData.reservation_fee) || 0;
-    const carwash = parseFloat(formData.carwash_fee) || 0;
-    const discount = parseFloat(formData.discount) || 0;
-    const additional = parseFloat(formData.additional_charges) || 0;
+    const fee = parseFloat(parseNumber(formData.rental_fee)) || 0;
+    const reservation = parseFloat(parseNumber(formData.reservation_fee)) || 0;
+    const carwash = parseFloat(parseNumber(formData.carwash_fee)) || 0;
+    const discount = parseFloat(parseNumber(formData.discount)) || 0;
+    const additional = parseFloat(parseNumber(formData.additional_charges)) || 0;
     return fee + reservation + carwash - discount + additional;
   };
 
@@ -152,11 +165,11 @@ function BookingForm() {
         destination: formData.destination,
         scheduled_pickup: formData.scheduled_pickup,
         scheduled_return: formData.scheduled_return,
-        rental_fee: formData.rental_fee,
-        reservation_fee: formData.reservation_fee,
-        carwash_fee: formData.carwash_fee,
-        discount: formData.discount,
-        additional_charges: formData.additional_charges,
+        rental_fee: parseNumber(formData.rental_fee),
+        reservation_fee: parseNumber(formData.reservation_fee),
+        carwash_fee: parseNumber(formData.carwash_fee),
+        discount: parseNumber(formData.discount),
+        additional_charges: parseNumber(formData.additional_charges),
         status: formData.status,
         notes: formData.notes,
       };
@@ -419,7 +432,7 @@ function BookingForm() {
           </div>
 
           <div className="total-display">
-            <strong>Total Amount: ₱{calculateTotal().toFixed(0)}</strong>
+            <strong>Total Amount: ₱{formatNumber(calculateTotal())}</strong>
           </div>
         </div>
 
