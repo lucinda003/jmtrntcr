@@ -1,0 +1,34 @@
+# Ignore version control
+.git
+.gitignore
+
+# Ignore dependencies
+/node_modules
+
+# Ignore environment files
+.env
+.env.*
+!.env.example
+
+# Ignore build files
+/dist
+
+# Ignore development files
+*.md
+!README.md
+
+# Ignore IDE files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore test files
+/tests
+*.test.js
+*.spec.js
