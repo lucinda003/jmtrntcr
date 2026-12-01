@@ -21,6 +21,8 @@ class UpdateBookingRequest extends FormRequest
             'scheduled_pickup' => 'sometimes|required|date',
             'scheduled_return' => 'sometimes|required|date|after:scheduled_pickup',
             'rental_fee' => 'sometimes|required|numeric|min:0',
+            'reservation_fee' => 'nullable|numeric|min:0',
+            'carwash_fee' => 'nullable|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'additional_charges' => 'nullable|numeric|min:0',
             'status' => 'sometimes|required|in:scheduled,ongoing,completed,cancelled',

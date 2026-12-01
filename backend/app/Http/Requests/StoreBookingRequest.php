@@ -21,6 +21,8 @@ class StoreBookingRequest extends FormRequest
             'scheduled_pickup' => 'required|date',
             'scheduled_return' => 'required|date|after:scheduled_pickup',
             'rental_fee' => 'required|numeric|min:0',
+            'reservation_fee' => 'nullable|numeric|min:0',
+            'carwash_fee' => 'nullable|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'additional_charges' => 'nullable|numeric|min:0',
             'status' => 'nullable|in:scheduled,ongoing,completed,cancelled',
