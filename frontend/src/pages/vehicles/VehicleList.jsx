@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import SkeletonTable from '../../components/common/SkeletonTable';
 
 function VehicleList() {
   const [vehicles, setVehicles] = useState([]);
@@ -37,7 +38,17 @@ function VehicleList() {
     }
   };
 
-  if (loading) return <div className="loading">Loading vehicles...</div>;
+  if (loading) return (
+    <div className="vehicle-list">
+      <div className="page-header">
+        <h1>Vehicles</h1>
+        <Link to="/vehicles/create" className="btn btn-primary">
+          + Add Vehicle
+        </Link>
+      </div>
+      <SkeletonTable rows={8} />
+    </div>
+  );
   if (error) return <div className="error">{error}</div>;
 
   return (

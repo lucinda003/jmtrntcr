@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
+import SkeletonForm from '../../components/common/SkeletonForm';
 
 function VehicleForm() {
   const { id } = useParams();
@@ -77,7 +78,17 @@ function VehicleForm() {
   };
 
   if (loading) {
-    return <div className="loading">Loading vehicle...</div>;
+    return (
+      <div className="vehicle-form">
+        <div className="page-header">
+          <h1>Loading...</h1>
+          <Link to="/vehicles" className="btn btn-secondary">
+            Cancel
+          </Link>
+        </div>
+        <SkeletonForm />
+      </div>
+    );
   }
 
   return (

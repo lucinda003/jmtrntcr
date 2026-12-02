@@ -1,0 +1,13 @@
+# Kiro workflow files (local only, not for commit)
+.kiro/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
