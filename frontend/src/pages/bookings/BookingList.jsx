@@ -1,19 +1,45 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import SkeletonTable from '../../components/common/SkeletonTable';
 
 function BookingList() {
   const [bookings, setBookings] = useState([]);
+  const [filteredBookings, setFilteredBookings] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
   const [vehicleFilter, setVehicleFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchVehicles();
     fetchBookings();
   }, [statusFilter, vehicleFilter]);
+
+  useEffect(() => {
+    // Apply search filter locally
+    if (!searchQuery.trim()) {
+      setFilteredBookings(bookings);
+      return;
+    }
+
+    const query = searchQuery.toLowerCase();
+    const filtered = bookings.filter(booking => {
+      const customerName = booking.customer?.name?.toLowerCase() || '';
+      const destination = booking.destination?.toLowerCase() || '';
+      const vehicleName = booking.vehicle?.name?.toLowerCase() || '';
+      const plateNumber = booking.vehicle?.plate_number?.toLowerCase() || '';
+      
+      return customerName.includes(query) || 
+             destination.includes(query) ||
+             vehicleName.includes(query) ||
+             plateNumber.includes(query);
+    });
+
+    setFilteredBookings(filtered);
+  }, [searchQuery, bookings]);
 
   const fetchVehicles = async () => {
     try {
@@ -34,7 +60,9 @@ function BookingList() {
 
       const response = await api.get('/bookings', { params });
       // Handle both paginated and non-paginated responses
-      setBookings(response.data.data || response.data);
+      const bookingsData = response.data.data || response.data;
+      setBookings(bookingsData);
+      setFilteredBookings(bookingsData);
       setError(null);
     } catch (err) {
       setError('Failed to load bookings');
@@ -72,7 +100,22 @@ function BookingList() {
     });
   };
 
-  if (loading) return <div className="loading">Loading bookings...</div>;
+  if (loading) return (
+    <div className="booking-list">
+      <div className="page-header">
+        <h1>Bookings</h1>
+        <div className="header-actions">
+          <Link to="/bookings/calendar" className="btn btn-secondary">
+            📅 Calendar View
+          </Link>
+          <Link to="/bookings/create" className="btn btn-primary">
+            + New Booking
+          </Link>
+        </div>
+      </div>
+      <SkeletonTable rows={10} />
+    </div>
+  );
   if (error) return <div className="error">{error}</div>;
 
   return (
@@ -90,6 +133,18 @@ function BookingList() {
       </div>
 
       <div className="filters">
+        <div className="filter-group" style={{ flex: 2 }}>
+          <label htmlFor="searchQuery">🔍 Search:</label>
+          <input
+            type="text"
+            id="searchQuery"
+            placeholder="Search by customer, vehicle, destination..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ width: '100%' }}
+          />
+        </div>
+
         <div className="filter-group">
           <label htmlFor="statusFilter">Status:</label>
           <select
@@ -120,9 +175,37 @@ function BookingList() {
             ))}
           </select>
         </div>
+        
+        {(searchQuery || statusFilter || vehicleFilter) && (
+          <button 
+            onClick={() => {
+              setSearchQuery('');
+              setStatusFilter('');
+              setVehicleFilter('');
+            }}
+            className="btn btn-secondary"
+            style={{ alignSelf: 'flex-end', whiteSpace: 'nowrap' }}
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
-      {bookings.length === 0 ? (
+      {searchQuery && (
+        <div style={{ 
+          padding: '0.75rem 1rem', 
+          background: '#f0f9ff', 
+          borderRadius: '6px',
+          marginBottom: '1rem',
+          border: '1px solid #bae6fd'
+        }}>
+          <span style={{ color: '#0369a1', fontSize: '0.875rem' }}>
+            Found <strong>{filteredBookings.length}</strong> booking(s) matching "{searchQuery}"
+          </span>
+        </div>
+      )}
+
+      {filteredBookings.length === 0 ? (
         <div className="empty-state">
           <p>No bookings found.</p>
           <Link to="/bookings/create" className="btn btn-primary">
@@ -145,7 +228,7 @@ function BookingList() {
               </tr>
             </thead>
             <tbody>
-              {bookings.map((booking) => (
+              {filteredBookings.map((booking) => (
                 <tr key={booking.id}>
                   <td><strong>{booking.customer?.name || 'N/A'}</strong></td>
                   <td>

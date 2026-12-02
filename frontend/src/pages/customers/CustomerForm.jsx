@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
+import SkeletonForm from '../../components/common/SkeletonForm';
 
 function CustomerForm() {
   const { id } = useParams();
@@ -76,7 +77,17 @@ function CustomerForm() {
   };
 
   if (loading) {
-    return <div className="loading">Loading customer...</div>;
+    return (
+      <div className="customer-form">
+        <div className="page-header">
+          <h1>Loading...</h1>
+          <Link to="/customers" className="btn btn-secondary">
+            Cancel
+          </Link>
+        </div>
+        <SkeletonForm />
+      </div>
+    );
   }
 
   return (

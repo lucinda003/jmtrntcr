@@ -18,19 +18,23 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         // Create test user only if it doesn't exist
-        User::firstOrCreate(
+        $testUser = User::firstOrCreate(
             ['email' => 'test@example.com'],
             [
                 'name' => 'Test User',
                 'password' => bcrypt('password'),
+                'role' => 'admin',
+                'status' => 'active',
             ]
         );
 
         $this->call([
             SuperAdminSeeder::class,
-            VehicleSeeder::class,
-            CustomerSeeder::class,
-            BookingSeeder::class,
         ]);
+
+        // Pass the test user to seeders
+        $this->call(VehicleSeeder::class, false, ['user' => $testUser]);
+        $this->call(CustomerSeeder::class, false, ['user' => $testUser]);
+        $this->call(BookingSeeder::class, false, ['user' => $testUser]);
     }
 }

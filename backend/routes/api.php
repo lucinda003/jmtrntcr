@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\DashboardController;
 
 // Public routes with rate limiting
 Route::post('/login', [AuthController::class, 'login'])
@@ -17,6 +18,11 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    
+    // Dashboard routes
+    Route::get('dashboard/revenue', [DashboardController::class, 'getRevenueData']);
+    Route::get('dashboard/stats', [DashboardController::class, 'getEnhancedStats']);
+    Route::post('dashboard/goal', [DashboardController::class, 'updateMonthlyGoal']);
     
     // Admin management (super admin only) - stricter rate limiting
     Route::middleware('throttle:admin')->group(function () {

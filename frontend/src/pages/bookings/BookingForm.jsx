@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
+import SkeletonForm from '../../components/common/SkeletonForm';
 
 function BookingForm() {
   const { id } = useParams();
@@ -19,10 +20,10 @@ function BookingForm() {
     scheduled_pickup: '',
     scheduled_return: '',
     rental_fee: '',
-    reservation_fee: '0',
-    carwash_fee: '0',
-    discount: '0',
-    additional_charges: '0',
+    reservation_fee: '',
+    carwash_fee: '',
+    discount: '',
+    additional_charges: '',
     status: 'scheduled',
     notes: '',
   });
@@ -74,7 +75,13 @@ function BookingForm() {
 
       const formatDateForInput = (dateString) => {
         const date = new Date(dateString);
-        return date.toISOString().slice(0, 16);
+        // Format to local datetime-local input format (YYYY-MM-DDTHH:mm)
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
       };
 
       setFormData({
@@ -85,11 +92,11 @@ function BookingForm() {
         destination: booking.destination || '',
         scheduled_pickup: formatDateForInput(booking.scheduled_pickup),
         scheduled_return: formatDateForInput(booking.scheduled_return),
-        rental_fee: formatNumber(Math.round(booking.rental_fee || 0)),
-        reservation_fee: formatNumber(Math.round(booking.reservation_fee || 0)),
-        carwash_fee: formatNumber(Math.round(booking.carwash_fee || 0)),
-        discount: formatNumber(Math.round(booking.discount || 0)),
-        additional_charges: formatNumber(Math.round(booking.additional_charges || 0)),
+        rental_fee: booking.rental_fee ? String(Math.round(booking.rental_fee)) : '',
+        reservation_fee: booking.reservation_fee ? String(Math.round(booking.reservation_fee)) : '',
+        carwash_fee: booking.carwash_fee ? String(Math.round(booking.carwash_fee)) : '',
+        discount: booking.discount ? String(Math.round(booking.discount)) : '',
+        additional_charges: booking.additional_charges ? String(Math.round(booking.additional_charges)) : '',
         status: booking.status || 'scheduled',
         notes: booking.notes || '',
       });
@@ -193,7 +200,17 @@ function BookingForm() {
   };
 
   if (loading) {
-    return <div className="loading">Loading booking...</div>;
+    return (
+      <div className="booking-form">
+        <div className="page-header">
+          <h1>Loading...</h1>
+          <Link to="/bookings" className="btn btn-secondary">
+            Cancel
+          </Link>
+        </div>
+        <SkeletonForm />
+      </div>
+    );
   }
 
   return (
@@ -232,7 +249,7 @@ function BookingForm() {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="customer_contact">Contact Number</label>
+              <label htmlFor="customer_contact">Contact Number (Optional)</label>
               <input
                 type="text"
                 id="customer_contact"
@@ -364,7 +381,7 @@ function BookingForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="reservation_fee">Reservation Fee (₱)</label>
+              <label htmlFor="reservation_fee">Reservation Fee (₱) (Optional)</label>
               <input
                 type="number"
                 id="reservation_fee"
@@ -380,7 +397,7 @@ function BookingForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="carwash_fee">Carwash Fee (₱)</label>
+              <label htmlFor="carwash_fee">Carwash Fee (₱) (Optional)</label>
               <input
                 type="number"
                 id="carwash_fee"
@@ -398,7 +415,7 @@ function BookingForm() {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="discount">Discount (₱)</label>
+              <label htmlFor="discount">Discount (₱) (Optional)</label>
               <input
                 type="number"
                 id="discount"
@@ -414,7 +431,7 @@ function BookingForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="additional_charges">Additional Charges (₱)</label>
+              <label htmlFor="additional_charges">Additional Charges (₱) (Optional)</label>
               <input
                 type="number"
                 id="additional_charges"
@@ -454,7 +471,7 @@ function BookingForm() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="notes">Notes</label>
+          <label htmlFor="notes">Notes (Optional)</label>
           <textarea
             id="notes"
             name="notes"

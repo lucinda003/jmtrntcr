@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import SkeletonCalendar from '../../components/common/SkeletonCalendar';
 import './BookingCalendar.css';
 
 function BookingCalendar() {
@@ -154,7 +155,17 @@ function BookingCalendar() {
 
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  if (loading) return <div className="loading">Loading calendar...</div>;
+  if (loading) return (
+    <div className="booking-calendar">
+      <div className="page-header">
+        <h1>Booking Calendar</h1>
+        <Link to="/bookings" className="btn btn-secondary">
+          📋 List View
+        </Link>
+      </div>
+      <SkeletonCalendar />
+    </div>
+  );
 
   return (
     <div className="calendar-container">
