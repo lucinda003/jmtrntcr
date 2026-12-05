@@ -297,4 +297,39 @@ class DashboardController extends Controller
             'monthly_goal' => $user->monthly_goal
         ]);
     }
+
+    /**
+     * Get top vehicles by income
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getTopVehicles(Request $request)
+    {
+        $period = $request->input('period', 30); // days: 7, 30, or 365
+        $userId = auth()->id();
+        $now = Carbon::now();
+        $startDate = $now->copy()->subDays($period);
+        
+        // Get top vehicles by total income
+        $topVehicles = DB::table('bookings')
+            ->join('vehicles', 'bookings.vehicle_id', '=', 'vehicles.id')
+            ->where('bookings.user_id', $userId)
+            ->where('bookings.status', 'completed')
+            ->whereBetween('bookings.scheduled_return', [$startDate, $now])
+            ->select(
+                'vehicles.id as vehicle_id',
+                'vehicles.name as vehicle_name',
+                DB::raw('COUNT(bookings.id) as total_bookings'),
+                DB::raw('SUM(COALESCE(bookings.commission, bookings.rental_fee)) as total_income'),
+                DB::raw('SUM(COALESCE(bookings.commission, 0)) as commission_income'),
+                DB::raw('AVG(COALESCE(bookings.commission, bookings.rental_fee)) as average_per_booking')
+            )
+            ->groupBy('vehicles.id', 'vehicles.name')
+            ->orderByDesc('total_income')
+            ->limit(5)
+            ->get();
+        
+        return response()->json($topVehicles);
+    }
 }

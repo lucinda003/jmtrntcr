@@ -165,6 +165,7 @@ function RevenueBreakdown() {
               <td className="amount">{formatCurrency(breakdown.rental_fee)}</td>
               <td className="percentage">{getPercentage(breakdown.rental_fee)}%</td>
             </tr>
+            {/* Commission and Regular breakdown */}
             <tr style={{ background: '#f0f9ff' }}>
               <td style={{ paddingLeft: '2rem', fontSize: '0.9em', color: '#059669' }}>
                 Commission (Consignee)

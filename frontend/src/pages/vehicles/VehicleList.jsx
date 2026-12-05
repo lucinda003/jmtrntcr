@@ -140,17 +140,6 @@ function VehicleList() {
                     <span className={`badge badge-${vehicle.status}`}>
                       {vehicle.status}
                     </span>
-                    {vehicle.upcoming_booking && (
-                      <div style={{ fontSize: '0.85em', marginTop: '4px', color: '#666' }}>
-                        Booked: {new Date(vehicle.upcoming_booking.pickup_date).toLocaleDateString('en-US', { 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })} - {new Date(vehicle.upcoming_booking.return_date).toLocaleDateString('en-US', { 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })}
-                      </div>
-                    )}
                   </td>
                   <td>{vehicle.odometer || 'N/A'}</td>
                   <td className="actions">
@@ -223,6 +212,7 @@ function VehicleList() {
                       <h3>Current Bookings</h3>
                       {vehicleBookings
                         .filter(b => b.status === 'ongoing' || b.status === 'scheduled')
+                        .slice(0, 3)
                         .map(booking => (
                           <div key={booking.id} className="booking-card">
                             <div className="booking-header">
@@ -239,6 +229,11 @@ function VehicleList() {
                             </div>
                           </div>
                         ))}
+                      {vehicleBookings.filter(b => b.status === 'ongoing' || b.status === 'scheduled').length > 3 && (
+                        <p className="text-muted" style={{ textAlign: 'center', marginTop: '0.5rem' }}>
+                          Showing 3 of {vehicleBookings.filter(b => b.status === 'ongoing' || b.status === 'scheduled').length} bookings
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -248,6 +243,7 @@ function VehicleList() {
                       <h3>Upcoming Bookings</h3>
                       {vehicleBookings
                         .filter(b => b.status === 'scheduled' && new Date(b.scheduled_pickup) > new Date())
+                        .slice(0, 3)
                         .map(booking => (
                           <div key={booking.id} className="booking-card">
                             <div className="booking-header">
@@ -260,6 +256,11 @@ function VehicleList() {
                             </div>
                           </div>
                         ))}
+                      {vehicleBookings.filter(b => b.status === 'scheduled' && new Date(b.scheduled_pickup) > new Date()).length > 3 && (
+                        <p className="text-muted" style={{ textAlign: 'center', marginTop: '0.5rem' }}>
+                          Showing 3 of {vehicleBookings.filter(b => b.status === 'scheduled' && new Date(b.scheduled_pickup) > new Date()).length} bookings
+                        </p>
+                      )}
                     </div>
                   )}
 

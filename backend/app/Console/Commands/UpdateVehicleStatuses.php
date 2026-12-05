@@ -34,7 +34,7 @@ class UpdateVehicleStatuses extends Command
         $this->info("🚗 Checking vehicle statuses at {$now->toDateTimeString()}...");
 
         // Get all vehicles (exclude maintenance status - those are manually set)
-        $vehicles = Vehicle::whereIn('status', ['available', 'rented'])->get();
+        $vehicles = Vehicle::whereIn('status', ['available', 'rented', 'booked'])->get();
 
         foreach ($vehicles as $vehicle) {
             $newStatus = $this->determineVehicleStatus($vehicle, $now);
@@ -95,7 +95,19 @@ class UpdateVehicleStatuses extends Command
             $this->line("  → Booking #{$justEndedBooking->id} auto-completed");
         }
 
-        // No active booking, vehicle should be available
+        // Check if there's a future scheduled booking
+        $futureBooking = Booking::where('vehicle_id', $vehicle->id)
+            ->where('status', 'scheduled')
+            ->where('scheduled_pickup', '>', $now)
+            ->orderBy('scheduled_pickup', 'asc')
+            ->first();
+
+        if ($futureBooking) {
+            // Vehicle is booked for future rental
+            return 'booked';
+        }
+
+        // No active or future booking, vehicle should be available
         return 'available';
     }
 }

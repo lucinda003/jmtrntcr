@@ -117,7 +117,7 @@ class VehicleController extends Controller
                 ->pluck('vehicle_id');
 
             $query = Vehicle::whereNotIn('id', $bookedVehicleIds)
-                ->where('status', 'available');
+                ->whereIn('status', ['available', 'booked']);
             
             // Super admin sees all, regular admin sees only their own
             if (!$request->user()->isSuperAdmin()) {

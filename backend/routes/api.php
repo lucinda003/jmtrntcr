@@ -22,6 +22,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Dashboard routes
     Route::get('dashboard/revenue', [DashboardController::class, 'getRevenueData']);
     Route::get('dashboard/stats', [DashboardController::class, 'getEnhancedStats']);
+    Route::get('dashboard/top-vehicles', [DashboardController::class, 'getTopVehicles']);
     Route::post('dashboard/goal', [DashboardController::class, 'updateMonthlyGoal']);
     
     // Admin management (super admin only) - stricter rate limiting

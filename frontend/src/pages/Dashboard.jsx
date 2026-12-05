@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import RevenueBreakdown from '../components/dashboard/RevenueBreakdown';
-import RevenueChart from '../components/dashboard/RevenueChart';
+import RevenueAndVehiclesInsights from '../components/dashboard/RevenueAndVehiclesInsights';
 import StatsGrid from '../components/dashboard/StatsGrid';
 import SkeletonTable from '../components/common/SkeletonTable';
 
@@ -51,7 +51,7 @@ function Dashboard() {
           className={`toggle-btn ${activeView === 'trend' ? 'active' : ''}`}
           onClick={() => setActiveView('trend')}
         >
-          Revenue Trend
+          Insights
         </button>
       </div>
 
@@ -76,10 +76,10 @@ function Dashboard() {
 
       {activeView === 'trend' && (
         <>
-          {/* Revenue Trend - Chart */}
+          {/* Revenue & Vehicle Insights - Tabbed */}
           <div className="revenue-trend-view">
             <div className="dashboard-section">
-              <RevenueChart />
+              <RevenueAndVehiclesInsights />
             </div>
           </div>
         </>

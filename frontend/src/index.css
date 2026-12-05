@@ -45,6 +45,25 @@ code {
   cursor: not-allowed;
 }
 
+/* Mobile Responsive Pagination */
+@media (max-width: 768px) {
+  .pagination {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  
+  .pagination-info {
+    font-size: 0.85rem;
+    order: -1; /* Show info at top on mobile */
+  }
+  
+  .pagination button {
+    width: 100%;
+    padding: 0.75rem;
+  }
+}
+
 /* Modal Styles */
 .modal-overlay {
   position: fixed;
@@ -160,4 +179,48 @@ code {
   color: #9ca3af;
   text-align: center;
   padding: 2rem;
+}
+
+/* Mobile Responsive Modal */
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 0.5rem;
+    align-items: flex-end; /* Slide up from bottom on mobile */
+  }
+  
+  .modal-content {
+    max-height: 90vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  
+  .modal-header {
+    padding: 1rem;
+  }
+  
+  .modal-header h2 {
+    font-size: 1.1rem;
+  }
+  
+  .modal-body {
+    padding: 1rem;
+  }
+  
+  .booking-card {
+    padding: 0.875rem;
+  }
+  
+  .booking-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .booking-details {
+    font-size: 0.8125rem;
+  }
+  
+  .booking-section h3 {
+    font-size: 0.95rem;
+  }
 }

@@ -143,10 +143,14 @@ function VehicleForm() {
               required
             >
               <option value="available">Available</option>
+              <option value="booked">Booked</option>
               <option value="rented">Rented</option>
               <option value="maintenance">Maintenance</option>
               <option value="inactive">Inactive</option>
             </select>
+            <small style={{ display: 'block', marginTop: '4px', color: '#6b7280' }}>
+              Note: Available, Booked, and Rented statuses are auto-updated based on bookings
+            </small>
             {errors.status && <span className="error-message">{errors.status[0]}</span>}
           </div>
 
