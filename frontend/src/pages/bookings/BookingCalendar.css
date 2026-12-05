@@ -522,8 +522,13 @@
   }
 
   .calendar-grid {
-    min-width: 900px;
+    min-width: 1200px !important;
     display: block;
+  }
+
+  .calendar-days {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important;
   }
 
   .calendar-days-header {
@@ -648,8 +653,13 @@
   }
 
   .calendar-grid {
-    min-width: 800px;
+    min-width: 1000px !important;
     display: block;
+  }
+
+  .calendar-days {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important;
   }
 
   .calendar-days-header {
