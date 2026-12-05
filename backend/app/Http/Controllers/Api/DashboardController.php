@@ -41,11 +41,12 @@ class DashboardController extends Controller
         
         // Calculate current period totals
         $currentTotal = $currentBookings->sum(function($booking) {
-            return $booking->total_amount;
+            return $booking->actual_income;
         });
         
         $currentBreakdown = [
             'rental_fee' => $currentBookings->sum('rental_fee'),
+            'commission' => $currentBookings->whereNotNull('commission')->sum('commission'),
             'reservation_fee' => $currentBookings->sum('reservation_fee'),
             'carwash_fee' => $currentBookings->sum('carwash_fee'),
             'additional_charges' => $currentBookings->sum('additional_charges'),
@@ -54,7 +55,7 @@ class DashboardController extends Controller
         
         // Calculate previous period total
         $previousTotal = $previousBookings->sum(function($booking) {
-            return $booking->total_amount;
+            return $booking->actual_income;
         });
         
         // Calculate percentage change
@@ -102,7 +103,7 @@ class DashboardController extends Controller
                 $dayRevenue = $bookings->filter(function($booking) use ($dateStr) {
                     return Carbon::parse($booking->scheduled_return)->format('Y-m-d') === $dateStr;
                 })->sum(function($booking) {
-                    return $booking->total_amount;
+                    return $booking->actual_income;
                 });
                 
                 $dates[] = $currentDate->format('M d');
@@ -120,7 +121,7 @@ class DashboardController extends Controller
                     $returnDate = Carbon::parse($booking->scheduled_return);
                     return $returnDate->between($monthStart, $monthEnd);
                 })->sum(function($booking) {
-                    return $booking->total_amount;
+                    return $booking->actual_income;
                 });
                 
                 $dates[] = $monthStart->format('M Y');
@@ -171,7 +172,7 @@ class DashboardController extends Controller
             ->whereBetween('scheduled_return', [$todayStart, $todayEnd])
             ->get()
             ->sum(function($booking) {
-                return $booking->total_amount;
+                return $booking->actual_income;
             });
         
         // Revenue stats - Yesterday for comparison
@@ -182,7 +183,7 @@ class DashboardController extends Controller
             ->whereBetween('scheduled_return', [$yesterdayStart, $yesterdayEnd])
             ->get()
             ->sum(function($booking) {
-                return $booking->total_amount;
+                return $booking->actual_income;
             });
         
         $todayVsYesterday = 0;
@@ -193,13 +194,18 @@ class DashboardController extends Controller
         // Revenue stats - This Month
         $monthStart = $now->copy()->startOfMonth();
         $monthEnd = $now->copy()->endOfMonth();
-        $monthRevenue = Booking::where('user_id', $userId)
+        $monthBookings = Booking::where('user_id', $userId)
             ->where('status', 'completed')
             ->whereBetween('scheduled_return', [$monthStart, $monthEnd])
-            ->get()
-            ->sum(function($booking) {
-                return $booking->total_amount;
-            });
+            ->get();
+        
+        $monthRevenue = $monthBookings->sum(function($booking) {
+            return $booking->actual_income;
+        });
+        
+        // Calculate commission breakdown
+        $commissionIncome = $monthBookings->whereNotNull('commission')->sum('commission');
+        $regularIncome = $monthBookings->whereNull('commission')->sum('rental_fee');
         
         // Last month for comparison
         $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
@@ -209,7 +215,7 @@ class DashboardController extends Controller
             ->whereBetween('scheduled_return', [$lastMonthStart, $lastMonthEnd])
             ->get()
             ->sum(function($booking) {
-                return $booking->total_amount;
+                return $booking->actual_income;
             });
         
         $monthVsLastMonth = 0;
@@ -257,6 +263,8 @@ class DashboardController extends Controller
                 'today' => $todayRevenue,
                 'today_vs_yesterday' => round($todayVsYesterday, 2),
                 'month' => $monthRevenue,
+                'month_commission' => $commissionIncome,
+                'month_regular' => $regularIncome,
                 'month_vs_last_month' => round($monthVsLastMonth, 2),
                 'monthly_goal' => $monthlyGoal,
                 'goal_progress' => $goalProgress,

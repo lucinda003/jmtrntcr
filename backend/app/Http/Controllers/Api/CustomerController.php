@@ -24,6 +24,30 @@ class CustomerController extends Controller
         return response()->json($customers);
     }
 
+    public function findByContact(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'contact_number' => 'nullable|string',
+        ]);
+        
+        $query = Customer::where('name', $request->name);
+        
+        // Super admin sees all, regular admin sees only their own
+        if (!$request->user()->isSuperAdmin()) {
+            $query->where('user_id', $request->user()->id);
+        }
+        
+        // If contact provided, also match contact
+        if ($request->contact_number) {
+            $query->where('contact_number', $request->contact_number);
+        }
+        
+        $customer = $query->first();
+        
+        return response()->json($customer);
+    }
+
     public function store(StoreCustomerRequest $request)
     {
         $data = $request->validated();

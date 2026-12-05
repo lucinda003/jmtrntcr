@@ -165,6 +165,28 @@ function RevenueBreakdown() {
               <td className="amount">{formatCurrency(breakdown.rental_fee)}</td>
               <td className="percentage">{getPercentage(breakdown.rental_fee)}%</td>
             </tr>
+            <tr style={{ background: '#f0f9ff' }}>
+              <td style={{ paddingLeft: '2rem', fontSize: '0.9em', color: '#059669' }}>
+                Commission (Consignee)
+              </td>
+              <td className="amount" style={{ color: '#059669' }}>
+                {formatCurrency(breakdown.commission || 0)}
+              </td>
+              <td className="percentage" style={{ color: '#059669' }}>
+                {getPercentage(breakdown.commission || 0)}%
+              </td>
+            </tr>
+            <tr style={{ background: '#f0f9ff' }}>
+              <td style={{ paddingLeft: '2rem', fontSize: '0.9em', color: '#1e40af' }}>
+                Regular (Owned Vehicles)
+              </td>
+              <td className="amount" style={{ color: '#1e40af' }}>
+                {formatCurrency(breakdown.rental_fee - (breakdown.commission || 0))}
+              </td>
+              <td className="percentage" style={{ color: '#1e40af' }}>
+                {getPercentage(breakdown.rental_fee - (breakdown.commission || 0))}%
+              </td>
+            </tr>
             <tr>
               <td>Reservation Fees</td>
               <td className="amount">{formatCurrency(breakdown.reservation_fee)}</td>

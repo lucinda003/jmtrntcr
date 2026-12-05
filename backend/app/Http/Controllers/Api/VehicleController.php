@@ -19,8 +19,30 @@ class VehicleController extends Controller
             $query->where('user_id', $request->user()->id);
         }
         
-        // Add pagination (15 items per page)
-        $vehicles = $query->paginate(15);
+        // Add pagination (10 items per page)
+        $vehicles = $query->paginate(10);
+        
+        // Add upcoming booking info to each vehicle
+        $vehicles->getCollection()->transform(function ($vehicle) {
+            // Get next upcoming booking (scheduled or ongoing, future pickup)
+            $upcomingBooking = $vehicle->bookings()
+                ->whereIn('status', ['scheduled', 'ongoing'])
+                ->where('scheduled_pickup', '>', now())
+                ->orderBy('scheduled_pickup', 'asc')
+                ->first(['id', 'scheduled_pickup', 'scheduled_return', 'customer_id']);
+            
+            if ($upcomingBooking) {
+                $vehicle->upcoming_booking = [
+                    'pickup_date' => $upcomingBooking->scheduled_pickup,
+                    'return_date' => $upcomingBooking->scheduled_return,
+                ];
+            } else {
+                $vehicle->upcoming_booking = null;
+            }
+            
+            return $vehicle;
+        });
+        
         return response()->json($vehicles);
     }
 
@@ -86,12 +108,11 @@ class VehicleController extends Controller
                     $q->where('id', '!=', $excludeBooking);
                 })
                 ->where(function($query) use ($pickup, $return) {
-                    $query->whereBetween('scheduled_pickup', [$pickup, $return])
-                        ->orWhereBetween('scheduled_return', [$pickup, $return])
-                        ->orWhere(function($q) use ($pickup, $return) {
-                            $q->where('scheduled_pickup', '<=', $pickup)
-                              ->where('scheduled_return', '>=', $return);
-                        });
+                    // Check for overlap: existing booking conflicts if:
+                    // - Existing pickup is before new return AND
+                    // - Existing return is after new pickup
+                    $query->where('scheduled_pickup', '<', $return)
+                          ->where('scheduled_return', '>', $pickup);
                 })
                 ->pluck('vehicle_id');
 

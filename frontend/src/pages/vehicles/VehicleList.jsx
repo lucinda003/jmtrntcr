@@ -7,17 +7,35 @@ function VehicleList() {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [vehicleBookings, setVehicleBookings] = useState([]);
+  const [loadingBookings, setLoadingBookings] = useState(false);
 
   useEffect(() => {
     fetchVehicles();
-  }, []);
+  }, [currentPage]);
 
   const fetchVehicles = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/vehicles');
-      // Handle both paginated and non-paginated responses
-      setVehicles(response.data.data || response.data);
+      const response = await api.get('/vehicles', { 
+        params: { page: currentPage } 
+      });
+      
+      // Handle paginated response
+      if (response.data.data) {
+        setVehicles(response.data.data);
+        setCurrentPage(response.data.current_page);
+        setTotalPages(response.data.last_page);
+        setTotal(response.data.total);
+      } else {
+        // Fallback for non-paginated
+        setVehicles(response.data);
+      }
+      
       setError(null);
     } catch (err) {
       setError('Failed to load vehicles');
@@ -36,6 +54,40 @@ function VehicleList() {
     } catch (err) {
       alert('Failed to delete vehicle: ' + (err.response?.data?.message || err.message));
     }
+  };
+
+  const handleViewBookings = async (vehicle) => {
+    setSelectedVehicle(vehicle);
+    setLoadingBookings(true);
+    
+    try {
+      const response = await api.get('/bookings', {
+        params: { vehicle_id: vehicle.id }
+      });
+      
+      const bookings = response.data.data || response.data;
+      setVehicleBookings(bookings);
+    } catch (err) {
+      console.error('Failed to load bookings:', err);
+      setVehicleBookings([]);
+    } finally {
+      setLoadingBookings(false);
+    }
+  };
+
+  const closeModal = () => {
+    setSelectedVehicle(null);
+    setVehicleBookings([]);
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
 
   if (loading) return (
@@ -88,9 +140,27 @@ function VehicleList() {
                     <span className={`badge badge-${vehicle.status}`}>
                       {vehicle.status}
                     </span>
+                    {vehicle.upcoming_booking && (
+                      <div style={{ fontSize: '0.85em', marginTop: '4px', color: '#666' }}>
+                        Booked: {new Date(vehicle.upcoming_booking.pickup_date).toLocaleDateString('en-US', { 
+                          month: 'short', 
+                          day: 'numeric' 
+                        })} - {new Date(vehicle.upcoming_booking.return_date).toLocaleDateString('en-US', { 
+                          month: 'short', 
+                          day: 'numeric' 
+                        })}
+                      </div>
+                    )}
                   </td>
                   <td>{vehicle.odometer || 'N/A'}</td>
                   <td className="actions">
+                    <button
+                      onClick={() => handleViewBookings(vehicle)}
+                      className="btn btn-sm btn-primary"
+                      title="View bookings"
+                    >
+                      View
+                    </button>
                     <Link to={`/vehicles/${vehicle.id}/edit`} className="btn btn-sm btn-secondary">
                       Edit
                     </Link>
@@ -105,6 +175,119 @@ function VehicleList() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      <div className="pagination">
+        <button 
+          onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+          disabled={currentPage === 1}
+          className="btn btn-sm btn-secondary"
+        >
+          ← Previous
+        </button>
+        
+        <span className="pagination-info">
+          Page {currentPage} of {totalPages || 1} ({total || vehicles.length} total)
+        </span>
+        
+        <button 
+          onClick={() => setCurrentPage(prev => Math.min(totalPages || 1, prev + 1))}
+          disabled={currentPage >= totalPages}
+          className="btn btn-sm btn-secondary"
+        >
+          Next →
+        </button>
+      </div>
+
+      {/* Bookings Modal */}
+      {selectedVehicle && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>{selectedVehicle.name} - Bookings</h2>
+              <button onClick={closeModal} className="modal-close">&times;</button>
+            </div>
+            
+            <div className="modal-body">
+              {loadingBookings ? (
+                <p>Loading bookings...</p>
+              ) : vehicleBookings.length === 0 ? (
+                <p className="text-muted">No bookings found for this vehicle.</p>
+              ) : (
+                <>
+                  {/* Current/Ongoing Bookings */}
+                  {vehicleBookings.filter(b => b.status === 'ongoing' || b.status === 'scheduled').length > 0 && (
+                    <div className="booking-section">
+                      <h3>Current Bookings</h3>
+                      {vehicleBookings
+                        .filter(b => b.status === 'ongoing' || b.status === 'scheduled')
+                        .map(booking => (
+                          <div key={booking.id} className="booking-card">
+                            <div className="booking-header">
+                              <strong>{booking.customer?.name || 'N/A'}</strong>
+                              <span className={`badge badge-${booking.status}`}>{booking.status}</span>
+                            </div>
+                            <div className="booking-details">
+                              <div><strong>Destination:</strong> {booking.destination}</div>
+                              <div><strong>Pickup:</strong> {formatDate(booking.scheduled_pickup)}</div>
+                              <div><strong>Return:</strong> {formatDate(booking.scheduled_return)}</div>
+                              {booking.customer?.contact_number && (
+                                <div><strong>Contact:</strong> {booking.customer.contact_number}</div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+
+                  {/* Upcoming Bookings */}
+                  {vehicleBookings.filter(b => b.status === 'scheduled' && new Date(b.scheduled_pickup) > new Date()).length > 0 && (
+                    <div className="booking-section">
+                      <h3>Upcoming Bookings</h3>
+                      {vehicleBookings
+                        .filter(b => b.status === 'scheduled' && new Date(b.scheduled_pickup) > new Date())
+                        .map(booking => (
+                          <div key={booking.id} className="booking-card">
+                            <div className="booking-header">
+                              <strong>{booking.customer?.name || 'N/A'}</strong>
+                              <span className={`badge badge-${booking.status}`}>{booking.status}</span>
+                            </div>
+                            <div className="booking-details">
+                              <div><strong>Destination:</strong> {booking.destination}</div>
+                              <div><strong>Dates:</strong> {formatDate(booking.scheduled_pickup)} - {formatDate(booking.scheduled_return)}</div>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+
+                  {/* Completed Bookings (Last 3) */}
+                  {vehicleBookings.filter(b => b.status === 'completed').length > 0 && (
+                    <div className="booking-section">
+                      <h3>Recent Completed</h3>
+                      {vehicleBookings
+                        .filter(b => b.status === 'completed')
+                        .slice(0, 3)
+                        .map(booking => (
+                          <div key={booking.id} className="booking-card">
+                            <div className="booking-header">
+                              <strong>{booking.customer?.name || 'N/A'}</strong>
+                              <span className={`badge badge-${booking.status}`}>{booking.status}</span>
+                            </div>
+                            <div className="booking-details">
+                              <div><strong>Destination:</strong> {booking.destination}</div>
+                              <div><strong>Dates:</strong> {formatDate(booking.scheduled_pickup)} - {formatDate(booking.scheduled_return)}</div>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

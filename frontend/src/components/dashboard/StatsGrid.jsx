@@ -183,6 +183,11 @@ function StatsGrid() {
       <StatCard
         title="This Month"
         value={formatCurrency(stats.revenue.month)}
+        subtitle={
+          stats.revenue.month_commission > 0 
+            ? `Regular: ${formatCurrency(stats.revenue.month_regular)} | Commission: ${formatCurrency(stats.revenue.month_commission)}`
+            : null
+        }
         icon={FiTrendingUp}
         color="green"
         trend={monthTrend}
@@ -210,7 +215,11 @@ function StatsGrid() {
       <StatCard
         title="Monthly Income"
         value={formatCurrency(stats.revenue.month)}
-        subtitle={`${stats.bookings.completed_this_month} bookings completed`}
+        subtitle={
+          stats.revenue.month_commission > 0
+            ? `Regular: ${formatCurrency(stats.revenue.month_regular)} | Commission: ${formatCurrency(stats.revenue.month_commission)}`
+            : `${stats.bookings.completed_this_month} bookings completed`
+        }
         icon={FiDollarSign}
         color="blue"
         trend={monthTrend}

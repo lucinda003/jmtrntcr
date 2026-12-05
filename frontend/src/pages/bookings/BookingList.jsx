@@ -12,11 +12,14 @@ function BookingList() {
   const [statusFilter, setStatusFilter] = useState('');
   const [vehicleFilter, setVehicleFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     fetchVehicles();
     fetchBookings();
-  }, [statusFilter, vehicleFilter]);
+  }, [statusFilter, vehicleFilter, currentPage]);
 
   useEffect(() => {
     // Apply search filter locally
@@ -54,15 +57,25 @@ function BookingList() {
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      const params = {};
+      const params = { page: currentPage };
       if (statusFilter) params.status = statusFilter;
       if (vehicleFilter) params.vehicle_id = vehicleFilter;
 
       const response = await api.get('/bookings', { params });
-      // Handle both paginated and non-paginated responses
-      const bookingsData = response.data.data || response.data;
-      setBookings(bookingsData);
-      setFilteredBookings(bookingsData);
+      
+      // Handle paginated response
+      if (response.data.data) {
+        setBookings(response.data.data);
+        setFilteredBookings(response.data.data);
+        setCurrentPage(response.data.current_page);
+        setTotalPages(response.data.last_page);
+        setTotal(response.data.total);
+      } else {
+        // Fallback for non-paginated
+        setBookings(response.data);
+        setFilteredBookings(response.data);
+      }
+      
       setError(null);
     } catch (err) {
       setError('Failed to load bookings');
@@ -264,6 +277,29 @@ function BookingList() {
           </table>
         </div>
       )}
+
+      {/* Pagination Controls */}
+      <div className="pagination">
+        <button 
+          onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+          disabled={currentPage === 1}
+          className="btn btn-sm btn-secondary"
+        >
+          ← Previous
+        </button>
+        
+        <span className="pagination-info">
+          Page {currentPage} of {totalPages || 1} ({total || filteredBookings.length} total)
+        </span>
+        
+        <button 
+          onClick={() => setCurrentPage(prev => Math.min(totalPages || 1, prev + 1))}
+          disabled={currentPage >= totalPages}
+          className="btn btn-sm btn-secondary"
+        >
+          Next →
+        </button>
+      </div>
     </div>
   );
 }

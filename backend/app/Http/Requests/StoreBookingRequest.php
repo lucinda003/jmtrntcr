@@ -21,6 +21,7 @@ class StoreBookingRequest extends FormRequest
             'scheduled_pickup' => 'required|date',
             'scheduled_return' => 'required|date|after:scheduled_pickup',
             'rental_fee' => 'required|numeric|min:0',
+            'commission' => 'nullable|numeric|min:0|lte:rental_fee',
             'reservation_fee' => 'nullable|numeric|min:0',
             'carwash_fee' => 'nullable|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
@@ -62,12 +63,11 @@ class StoreBookingRequest extends FormRequest
         return Booking::where('vehicle_id', $this->vehicle_id)
             ->active()
             ->where(function($query) {
-                $query->whereBetween('scheduled_pickup', [$this->scheduled_pickup, $this->scheduled_return])
-                    ->orWhereBetween('scheduled_return', [$this->scheduled_pickup, $this->scheduled_return])
-                    ->orWhere(function($q) {
-                        $q->where('scheduled_pickup', '<=', $this->scheduled_pickup)
-                          ->where('scheduled_return', '>=', $this->scheduled_return);
-                    });
+                // Check for overlap: existing booking conflicts if:
+                // - New pickup is before existing return AND
+                // - New return is after existing pickup
+                $query->where('scheduled_pickup', '<', $this->scheduled_return)
+                      ->where('scheduled_return', '>', $this->scheduled_pickup);
             })
             ->exists();
     }

@@ -25,6 +25,7 @@ class Booking extends Model
         'scheduled_pickup',
         'scheduled_return',
         'rental_fee',
+        'commission',
         'reservation_fee',
         'carwash_fee',
         'discount',
@@ -37,13 +38,14 @@ class Booking extends Model
         'scheduled_pickup' => 'datetime',
         'scheduled_return' => 'datetime',
         'rental_fee' => 'decimal:2',
+        'commission' => 'decimal:2',
         'reservation_fee' => 'decimal:2',
         'carwash_fee' => 'decimal:2',
         'discount' => 'decimal:2',
         'additional_charges' => 'decimal:2',
     ];
 
-    protected $appends = ['total_amount'];
+    protected $appends = ['total_amount', 'actual_income'];
 
     // Relationships
     public function user()
@@ -63,7 +65,14 @@ class Booking extends Model
 
     public function getTotalAmountAttribute()
     {
-        return $this->rental_fee + $this->reservation_fee + $this->carwash_fee - $this->discount + $this->additional_charges;
+        return $this->rental_fee;
+    }
+
+    public function getActualIncomeAttribute()
+    {
+        // If commission is set, it's consignee income (return commission)
+        // Otherwise, it's owned vehicle (return full rental_fee)
+        return $this->commission ?? $this->rental_fee;
     }
 
     // Scope for filtering active bookings

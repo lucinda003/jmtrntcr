@@ -20,6 +20,7 @@ function BookingForm() {
     scheduled_pickup: '',
     scheduled_return: '',
     rental_fee: '',
+    commission: '',
     reservation_fee: '',
     carwash_fee: '',
     discount: '',
@@ -57,14 +58,35 @@ function BookingForm() {
       const response = await api.get('/vehicles');
       // Handle both paginated and non-paginated responses
       const vehiclesData = response.data.data || response.data;
-      if (!isEditMode) {
-        setVehicles(vehiclesData.filter(v => v.status === 'available'));
-      } else {
-        setVehicles(vehiclesData);
-      }
+      setVehicles(vehiclesData);
     } catch (error) {
       console.error('Failed to load vehicles:', error);
     }
+  };
+
+  const getVehicleDisplayText = (vehicle) => {
+    let statusText = '';
+    
+    if (vehicle.status === 'maintenance') {
+      statusText = ' - Maintenance';
+    } else if (vehicle.status === 'inactive') {
+      statusText = ' - Inactive';
+    } else if (vehicle.status === 'rented') {
+      statusText = ' - Rented';
+    } else if (vehicle.status === 'available') {
+      if (vehicle.upcoming_booking) {
+        const pickupDate = new Date(vehicle.upcoming_booking.pickup_date);
+        const formattedDate = pickupDate.toLocaleDateString('en-US', { 
+          month: 'short', 
+          day: 'numeric' 
+        });
+        statusText = ` - Available until ${formattedDate}`;
+      } else {
+        statusText = ' - Available';
+      }
+    }
+    
+    return `${vehicle.name} (${vehicle.plate_number})${statusText}`;
   };
 
   const fetchBooking = async () => {
@@ -93,6 +115,7 @@ function BookingForm() {
         scheduled_pickup: formatDateForInput(booking.scheduled_pickup),
         scheduled_return: formatDateForInput(booking.scheduled_return),
         rental_fee: booking.rental_fee ? String(Math.round(booking.rental_fee)) : '',
+        commission: booking.commission ? String(Math.round(booking.commission)) : '',
         reservation_fee: booking.reservation_fee ? String(Math.round(booking.reservation_fee)) : '',
         carwash_fee: booking.carwash_fee ? String(Math.round(booking.carwash_fee)) : '',
         discount: booking.discount ? String(Math.round(booking.discount)) : '',
@@ -135,6 +158,10 @@ function BookingForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Prevent double submission
+    if (submitting) return;
+    
     setSubmitting(true);
     setErrors({});
 
@@ -154,15 +181,28 @@ function BookingForm() {
         };
         await api.put(`/customers/${customerId}`, customerData);
       } else {
-        // For new booking, create customer first
-        const customerData = {
-          name: formData.customer_name,
-          contact_number: formData.customer_contact,
-          email: formData.customer_email || null,
-        };
+        // For new booking, check if customer exists first
+        const findResponse = await api.get('/customers/find', {
+          params: {
+            name: formData.customer_name,
+            contact_number: formData.customer_contact,
+          }
+        });
         
-        const customerResponse = await api.post('/customers', customerData);
-        customerId = customerResponse.data.id;
+        if (findResponse.data) {
+          // Customer exists, use existing ID
+          customerId = findResponse.data.id;
+        } else {
+          // Customer doesn't exist, create new
+          const customerData = {
+            name: formData.customer_name,
+            contact_number: formData.customer_contact,
+            email: formData.customer_email || null,
+          };
+          
+          const customerResponse = await api.post('/customers', customerData);
+          customerId = customerResponse.data.id;
+        }
       }
 
       // Then create/update booking
@@ -173,6 +213,7 @@ function BookingForm() {
         scheduled_pickup: formData.scheduled_pickup,
         scheduled_return: formData.scheduled_return,
         rental_fee: parseNumber(formData.rental_fee),
+        commission: formData.commission ? parseNumber(formData.commission) : null,
         reservation_fee: parseNumber(formData.reservation_fee),
         carwash_fee: parseNumber(formData.carwash_fee),
         discount: parseNumber(formData.discount),
@@ -187,7 +228,12 @@ function BookingForm() {
         await api.post('/bookings', bookingData);
       }
       
-      navigate('/bookings');
+      // Show success message and wait 5 seconds before redirect
+      alert('Booking saved successfully! Redirecting in 5 seconds...');
+      
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      
+      navigate('/bookings', { replace: true });
     } catch (error) {
       if (error.response?.data?.errors) {
         setErrors(error.response.data.errors);
@@ -299,8 +345,12 @@ function BookingForm() {
             >
               <option value="">Select Vehicle</option>
               {vehicles.map(vehicle => (
-                <option key={vehicle.id} value={vehicle.id}>
-                  {vehicle.name} - {vehicle.plate_number}
+                <option 
+                  key={vehicle.id} 
+                  value={vehicle.id}
+                  disabled={vehicle.status === 'maintenance' || vehicle.status === 'inactive' || vehicle.status === 'rented'}
+                >
+                  {getVehicleDisplayText(vehicle)}
                 </option>
               ))}
             </select>
@@ -362,24 +412,73 @@ function BookingForm() {
         }}>
           <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Payment Details</h3>
 
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="rental_fee">Rental Fee (₱) *</label>
-              <input
-                type="number"
-                id="rental_fee"
-                name="rental_fee"
-                value={formData.rental_fee}
-                onChange={handleChange}
-                className={errors.rental_fee ? 'error' : ''}
-                placeholder="0"
-                step="1"
-                min="0"
-                required
-              />
-              {errors.rental_fee && <span className="error-message">{errors.rental_fee[0]}</span>}
-            </div>
+          <div className="form-group">
+            <label htmlFor="rental_fee">Rental Fee (₱) *</label>
+            <input
+              type="number"
+              id="rental_fee"
+              name="rental_fee"
+              value={formData.rental_fee}
+              onChange={handleChange}
+              onKeyDown={(e) => {
+                if (['e', 'E', '+', '-'].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
+              className={errors.rental_fee ? 'error' : ''}
+              placeholder="0"
+              step="1"
+              min="0"
+              required
+            />
+            {errors.rental_fee && <span className="error-message">{errors.rental_fee[0]}</span>}
+          </div>
 
+          <div className="form-group">
+            <label htmlFor="commission">
+              Commission (₱)
+              <small style={{ display: 'block', color: '#6b7280', marginTop: '0.25rem' }}>
+                Your share if consignee. Leave empty for owned vehicles.
+              </small>
+            </label>
+            <input
+              type="number"
+              id="commission"
+              name="commission"
+              value={formData.commission}
+              onChange={handleChange}
+              onKeyDown={(e) => {
+                // Prevent 'e', 'E', '+', '-' in number input
+                if (['e', 'E', '+', '-'].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
+              className={errors.commission ? 'error' : ''}
+              placeholder="Optional"
+              step="1"
+              min="0"
+            />
+            {errors.commission && <span className="error-message">{errors.commission[0]}</span>}
+          </div>
+
+          {formData.commission && formData.rental_fee && parseNumber(formData.commission) > 0 && (
+            <div style={{
+              background: '#f0f9ff',
+              padding: '1rem',
+              borderRadius: '8px',
+              marginBottom: '1rem',
+              border: '1px solid #bfdbfe'
+            }}>
+              <strong style={{ color: '#1e40af' }}>Commission Breakdown:</strong>
+              <div style={{ marginTop: '0.5rem', fontSize: '0.95rem' }}>
+                <div>Total Rental: ₱{formatNumber(formData.rental_fee)}</div>
+                <div>Your Commission: ₱{formatNumber(formData.commission)}</div>
+                <div>Owner's Share: ₱{formatNumber(parseNumber(formData.rental_fee) - parseNumber(formData.commission))}</div>
+              </div>
+            </div>
+          )}
+
+          <div className="form-row">
             <div className="form-group">
               <label htmlFor="reservation_fee">Reservation Fee (₱) (Optional)</label>
               <input
@@ -388,6 +487,11 @@ function BookingForm() {
                 name="reservation_fee"
                 value={formData.reservation_fee}
                 onChange={handleChange}
+                onKeyDown={(e) => {
+                  if (['e', 'E', '+', '-'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 className={errors.reservation_fee ? 'error' : ''}
                 placeholder="0"
                 step="1"
@@ -404,6 +508,11 @@ function BookingForm() {
                 name="carwash_fee"
                 value={formData.carwash_fee}
                 onChange={handleChange}
+                onKeyDown={(e) => {
+                  if (['e', 'E', '+', '-'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 className={errors.carwash_fee ? 'error' : ''}
                 placeholder="0"
                 step="1"
@@ -422,6 +531,11 @@ function BookingForm() {
                 name="discount"
                 value={formData.discount}
                 onChange={handleChange}
+                onKeyDown={(e) => {
+                  if (['e', 'E', '+', '-'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 className={errors.discount ? 'error' : ''}
                 placeholder="0"
                 step="1"
@@ -438,6 +552,11 @@ function BookingForm() {
                 name="additional_charges"
                 value={formData.additional_charges}
                 onChange={handleChange}
+                onKeyDown={(e) => {
+                  if (['e', 'E', '+', '-'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 className={errors.additional_charges ? 'error' : ''}
                 placeholder="0"
                 step="1"

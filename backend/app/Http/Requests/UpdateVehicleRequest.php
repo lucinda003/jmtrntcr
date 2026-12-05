@@ -33,9 +33,16 @@ class UpdateVehicleRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'plate_number' => 'required|string|max:255|unique:vehicles,plate_number,' . $vehicleId,
-            'status' => 'required|in:available,maintenance,inactive,unavailable',
+            'status' => 'required|in:available,rented,maintenance,inactive',
             'notes' => 'nullable|string|max:5000',
             'odometer' => 'nullable|integer|min:0',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'status.in' => 'Status must be one of: available, rented, maintenance, or inactive. Note: available/rented are automatically managed by bookings.',
         ];
     }
 

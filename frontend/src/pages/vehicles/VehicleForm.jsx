@@ -145,6 +145,7 @@ function VehicleForm() {
               <option value="available">Available</option>
               <option value="rented">Rented</option>
               <option value="maintenance">Maintenance</option>
+              <option value="inactive">Inactive</option>
             </select>
             {errors.status && <span className="error-message">{errors.status[0]}</span>}
           </div>

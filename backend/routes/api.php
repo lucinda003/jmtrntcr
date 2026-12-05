@@ -34,6 +34,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::apiResource('vehicles', VehicleController::class);
     
     // Customer routes
+    Route::get('customers/find', [CustomerController::class, 'findByContact']);
     Route::apiResource('customers', CustomerController::class);
     
     // Booking routes with rate limiting on creation

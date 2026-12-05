@@ -35,8 +35,8 @@ class BookingController extends Controller
             $query->dateRange($request->start_date, $request->end_date);
         }
 
-        // Add pagination (15 items per page)
-        $bookings = $query->orderBy('scheduled_pickup', 'desc')->paginate(15);
+        // Add pagination (10 items per page)
+        $bookings = $query->orderBy('scheduled_pickup', 'desc')->paginate(10);
 
         return response()->json($bookings);
     }
