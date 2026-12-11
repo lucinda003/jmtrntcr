@@ -66,6 +66,33 @@ class AdminController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
+        // Check if user is being disabled or role is being changed
+        $shouldRevokeTokens = false;
+        $reason = '';
+        
+        if ($request->has('is_active') && $request->is_active === false && $user->is_active === true) {
+            $shouldRevokeTokens = true;
+            $reason = 'account disabled';
+        }
+        
+        if ($request->has('role') && $request->role !== $user->role) {
+            $shouldRevokeTokens = true;
+            $reason = $reason ? $reason . ' and role changed' : 'role changed';
+        }
+        
+        // Revoke all tokens if needed
+        if ($shouldRevokeTokens) {
+            $user->tokens()->delete();
+            
+            \Log::warning('User tokens revoked', [
+                'target_user_id' => $user->id,
+                'target_email' => $user->email,
+                'reason' => $reason,
+                'admin_id' => $request->user()->id,
+                'admin_email' => $request->user()->email,
+            ]);
+        }
+
         $user->update($data);
 
         return response()->json($user);
@@ -100,7 +127,21 @@ class AdminController extends Controller
             return response()->json(['message' => 'Cannot disable your own account'], 400);
         }
 
-        $user->update(['is_active' => !$user->is_active]);
+        $newStatus = !$user->is_active;
+        
+        // If disabling user, revoke all their tokens
+        if ($newStatus === false) {
+            $user->tokens()->delete();
+            
+            \Log::warning('User account disabled and tokens revoked', [
+                'target_user_id' => $user->id,
+                'target_email' => $user->email,
+                'admin_id' => $request->user()->id,
+                'admin_email' => $request->user()->email,
+            ]);
+        }
+
+        $user->update(['is_active' => $newStatus]);
 
         return response()->json($user);
     }

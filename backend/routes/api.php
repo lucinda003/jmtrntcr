@@ -13,8 +13,8 @@ use App\Http\Controllers\Api\DashboardController;
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:login');
 
-// Protected routes with API rate limiting
-Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+// Protected routes with API rate limiting and active user check
+Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
