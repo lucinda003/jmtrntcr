@@ -14,9 +14,50 @@ class UpdateBookingRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = $this->user()->id;
+        $isSuperAdmin = $this->user()->isSuperAdmin();
+        
         return [
-            'customer_id' => 'sometimes|required|exists:customers,id',
-            'vehicle_id' => 'sometimes|required|exists:vehicles,id',
+            'customer_id' => [
+                'sometimes',
+                'required',
+                'exists:customers,id',
+                // Only super admin can use any customer, regular admin must own the customer
+                function ($attribute, $value, $fail) use ($userId, $isSuperAdmin) {
+                    if (!$isSuperAdmin) {
+                        $customer = \App\Models\Customer::find($value);
+                        if (!$customer || $customer->user_id !== $userId) {
+                            \Log::warning('Cross-tenant customer access attempt blocked in update', [
+                                'user_id' => $userId,
+                                'attempted_customer_id' => $value,
+                                'customer_owner_id' => $customer?->user_id,
+                                'ip' => request()->ip(),
+                            ]);
+                            $fail('You can only update bookings with your own customers.');
+                        }
+                    }
+                },
+            ],
+            'vehicle_id' => [
+                'sometimes',
+                'required',
+                'exists:vehicles,id',
+                // Only super admin can use any vehicle, regular admin must own the vehicle
+                function ($attribute, $value, $fail) use ($userId, $isSuperAdmin) {
+                    if (!$isSuperAdmin) {
+                        $vehicle = \App\Models\Vehicle::find($value);
+                        if (!$vehicle || $vehicle->user_id !== $userId) {
+                            \Log::warning('Cross-tenant vehicle access attempt blocked in update', [
+                                'user_id' => $userId,
+                                'attempted_vehicle_id' => $value,
+                                'vehicle_owner_id' => $vehicle?->user_id,
+                                'ip' => request()->ip(),
+                            ]);
+                            $fail('You can only update bookings with your own vehicles.');
+                        }
+                    }
+                },
+            ],
             'destination' => 'sometimes|required|string|max:255',
             'scheduled_pickup' => 'sometimes|required|date',
             'scheduled_return' => 'sometimes|required|date|after:scheduled_pickup',
