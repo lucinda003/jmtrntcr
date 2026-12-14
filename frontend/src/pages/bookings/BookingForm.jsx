@@ -643,7 +643,7 @@ function BookingForm() {
               cursor: submitting ? 'not-allowed' : 'pointer'
             }}
           >
-            {submitting ? '💾 Saving...' : (isEditMode ? '✅ Update Booking' : '✅ Create Booking')}
+            {submitting ? 'Saving...' : (isEditMode ? 'Update Booking' : 'Create Booking')}
           </button>
           <Link 
             to="/bookings" 
