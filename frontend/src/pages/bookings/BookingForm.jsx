@@ -168,6 +168,13 @@ function BookingForm() {
     try {
       let customerId;
       
+      console.log('[BookingForm] Starting submission...', {
+        isEditMode,
+        customerName: formData.customer_name,
+        customerContact: formData.customer_contact,
+        isMobile: window.innerWidth <= 768
+      });
+      
       if (isEditMode) {
         // For edit mode, get existing customer and update their info
         const bookingResponse = await api.get(`/bookings/${id}`);
@@ -182,18 +189,25 @@ function BookingForm() {
         await api.put(`/customers/${customerId}`, customerData);
       } else {
         // For new booking, check if customer exists first
-        const findResponse = await api.get('/customers/find', {
-          params: {
-            name: formData.customer_name,
-            contact_number: formData.customer_contact,
+        try {
+          const findResponse = await api.get('/customers/find', {
+            params: {
+              name: formData.customer_name,
+              contact_number: formData.customer_contact,
+            }
+          });
+          
+          if (findResponse.data) {
+            // Customer exists, use existing ID
+            customerId = findResponse.data.id;
           }
-        });
+        } catch (findError) {
+          // Customer not found or error, will create new below
+          console.log('Customer lookup failed or not found, will create new');
+        }
         
-        if (findResponse.data) {
-          // Customer exists, use existing ID
-          customerId = findResponse.data.id;
-        } else {
-          // Customer doesn't exist, create new
+        // If no customer ID yet, create new customer
+        if (!customerId) {
           const customerData = {
             name: formData.customer_name,
             contact_number: formData.customer_contact,
@@ -204,6 +218,13 @@ function BookingForm() {
           customerId = customerResponse.data.id;
         }
       }
+
+      // Validate customerId before proceeding
+      if (!customerId) {
+        throw new Error('Failed to create or find customer. Please try again.');
+      }
+      
+      console.log('[BookingForm] Customer ID obtained:', customerId);
 
       // Then create/update booking
       const bookingData = {
