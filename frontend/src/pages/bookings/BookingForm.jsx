@@ -229,11 +229,20 @@ function BookingForm() {
       }
       
       // Show success message and wait 5 seconds before redirect
-      alert('Booking saved successfully! Redirecting in 5 seconds...');
+      const isMobile = window.innerWidth <= 768;
       
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      
-      navigate('/bookings', { replace: true });
+      if (isMobile) {
+        // Mobile: instant redirect with toast-like message
+        navigate('/bookings', { 
+          replace: true,
+          state: { message: 'Booking saved successfully!' }
+        });
+      } else {
+        // Desktop: show alert with delay
+        alert('Booking saved successfully! Redirecting in 5 seconds...');
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        navigate('/bookings', { replace: true });
+      }
     } catch (error) {
       if (error.response?.data?.errors) {
         setErrors(error.response.data.errors);
@@ -608,10 +617,21 @@ function BookingForm() {
             type="submit"
             className="btn btn-primary"
             disabled={submitting}
+            style={{
+              opacity: submitting ? 0.6 : 1,
+              cursor: submitting ? 'not-allowed' : 'pointer'
+            }}
           >
-            {submitting ? 'Saving...' : (isEditMode ? 'Update Booking' : 'Create Booking')}
+            {submitting ? '💾 Saving...' : (isEditMode ? '✅ Update Booking' : '✅ Create Booking')}
           </button>
-          <Link to="/bookings" className="btn btn-secondary">
+          <Link 
+            to="/bookings" 
+            className="btn btn-secondary"
+            style={{
+              pointerEvents: submitting ? 'none' : 'auto',
+              opacity: submitting ? 0.5 : 1
+            }}
+          >
             Cancel
           </Link>
         </div>
