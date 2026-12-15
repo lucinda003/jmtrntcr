@@ -597,7 +597,7 @@ function BookingForm() {
               gap: '0.5rem'
             }}
           >
-            {showOptionalFields ? '▼ Hide Optional Fees' : '▶ Show Optional Fees (Reservation, Carwash, Discount, etc.)'}
+            {showOptionalFields ? '▼ Hide Optional Fees' : '▶ Show Optional Fees'}
           </button>
 
           {showOptionalFields && (
