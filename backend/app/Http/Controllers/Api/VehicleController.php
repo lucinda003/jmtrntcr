@@ -24,11 +24,12 @@ class VehicleController extends Controller
         
         // Add upcoming booking info to each vehicle
         $vehicles->getCollection()->transform(function ($vehicle) {
-            // Get next upcoming booking (scheduled or ongoing, future pickup)
+            // Get the LATEST upcoming booking (by return date, not pickup)
+            // This shows when the vehicle is truly available again
             $upcomingBooking = $vehicle->bookings()
                 ->whereIn('status', ['scheduled', 'ongoing'])
-                ->where('scheduled_pickup', '>', now())
-                ->orderBy('scheduled_pickup', 'asc')
+                ->where('scheduled_return', '>', now())
+                ->orderBy('scheduled_return', 'desc')  // Get latest return date
                 ->first(['id', 'scheduled_pickup', 'scheduled_return', 'customer_id']);
             
             if ($upcomingBooking) {
