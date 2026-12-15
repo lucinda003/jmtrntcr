@@ -75,12 +75,13 @@ function BookingForm() {
       statusText = ' - Rented';
     } else if (vehicle.status === 'available') {
       if (vehicle.upcoming_booking) {
-        const pickupDate = new Date(vehicle.upcoming_booking.pickup_date);
-        const formattedDate = pickupDate.toLocaleDateString('en-US', { 
+        const returnDate = new Date(vehicle.upcoming_booking.return_date);
+        const formattedDate = returnDate.toLocaleDateString('en-US', { 
           month: 'short', 
-          day: 'numeric' 
+          day: 'numeric',
+          year: 'numeric'
         });
-        statusText = ` - Available until ${formattedDate}`;
+        statusText = ` - Available after ${formattedDate}`;
       } else {
         statusText = ' - Available';
       }
@@ -134,36 +135,46 @@ function BookingForm() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     
-    // Special handling for vehicle selection - auto-populate return date
+    // Special handling for vehicle selection - auto-populate pickup/return dates
     if (name === 'vehicle_id' && value) {
       const selectedVehicle = vehicles.find(v => v.id === parseInt(value));
       
-      // If vehicle has upcoming booking, set return date to 1 day before
-      if (selectedVehicle?.upcoming_booking?.pickup_date) {
-        const nextBooking = new Date(selectedVehicle.upcoming_booking.pickup_date);
+      // If vehicle has upcoming booking, set dates after last booking
+      if (selectedVehicle?.upcoming_booking?.return_date) {
+        const lastBookingReturn = new Date(selectedVehicle.upcoming_booking.return_date);
         
-        // Set to 1 day before next booking at 5 PM
-        nextBooking.setDate(nextBooking.getDate() - 1);
-        nextBooking.setHours(17, 0, 0, 0);
+        // Set pickup to 1 day after last booking return at 9 AM
+        const pickupDate = new Date(lastBookingReturn);
+        pickupDate.setDate(pickupDate.getDate() + 1);
+        pickupDate.setHours(9, 0, 0, 0);
         
-        const year = nextBooking.getFullYear();
-        const month = String(nextBooking.getMonth() + 1).padStart(2, '0');
-        const day = String(nextBooking.getDate()).padStart(2, '0');
-        const hours = String(nextBooking.getHours()).padStart(2, '0');
-        const minutes = String(nextBooking.getMinutes()).padStart(2, '0');
-        const returnDate = `${year}-${month}-${day}T${hours}:${minutes}`;
+        // Set return to 3 days after pickup at 5 PM (sample duration)
+        const returnDate = new Date(pickupDate);
+        returnDate.setDate(returnDate.getDate() + 3);
+        returnDate.setHours(17, 0, 0, 0);
+        
+        const formatDate = (date) => {
+          const year = date.getFullYear();
+          const month = String(date.getMonth() + 1).padStart(2, '0');
+          const day = String(date.getDate()).padStart(2, '0');
+          const hours = String(date.getHours()).padStart(2, '0');
+          const minutes = String(date.getMinutes()).padStart(2, '0');
+          return `${year}-${month}-${day}T${hours}:${minutes}`;
+        };
         
         setFormData(prev => ({
           ...prev,
           vehicle_id: value,
-          scheduled_return: returnDate  // Auto-set return date
+          scheduled_pickup: formatDate(pickupDate),
+          scheduled_return: formatDate(returnDate)
         }));
         
         // Clear errors
-        if (errors.vehicle_id || errors.scheduled_return) {
+        if (errors.vehicle_id || errors.scheduled_pickup || errors.scheduled_return) {
           setErrors(prev => ({ 
             ...prev, 
             vehicle_id: null,
+            scheduled_pickup: null,
             scheduled_return: null 
           }));
         }
@@ -195,21 +206,24 @@ function BookingForm() {
     return fee + reservation + carwash - discount + additional;
   };
 
-  const getMaxReturnDate = () => {
-    if (!formData.vehicle_id) return undefined;
+  const getMinPickupDate = () => {
+    if (!formData.vehicle_id) return new Date().toISOString().slice(0, 16);
     
     const vehicle = vehicles.find(v => v.id === parseInt(formData.vehicle_id));
-    if (!vehicle?.upcoming_booking?.pickup_date) return undefined;
+    if (!vehicle?.upcoming_booking?.return_date) {
+      return new Date().toISOString().slice(0, 16);
+    }
     
-    const maxDate = new Date(vehicle.upcoming_booking.pickup_date);
-    maxDate.setDate(maxDate.getDate() - 1);
-    maxDate.setHours(23, 59, 0, 0);
+    // Minimum pickup is 1 day after last booking return
+    const minDate = new Date(vehicle.upcoming_booking.return_date);
+    minDate.setDate(minDate.getDate() + 1);
+    minDate.setHours(0, 0, 0, 0);
     
-    const year = maxDate.getFullYear();
-    const month = String(maxDate.getMonth() + 1).padStart(2, '0');
-    const day = String(maxDate.getDate()).padStart(2, '0');
-    const hours = String(maxDate.getHours()).padStart(2, '0');
-    const minutes = String(maxDate.getMinutes()).padStart(2, '0');
+    const year = minDate.getFullYear();
+    const month = String(minDate.getMonth() + 1).padStart(2, '0');
+    const day = String(minDate.getDate()).padStart(2, '0');
+    const hours = String(minDate.getHours()).padStart(2, '0');
+    const minutes = String(minDate.getMinutes()).padStart(2, '0');
     
     return `${year}-${month}-${day}T${hours}:${minutes}`;
   };
@@ -469,7 +483,7 @@ function BookingForm() {
                 name="scheduled_pickup"
                 value={formData.scheduled_pickup}
                 onChange={handleChange}
-                min={new Date().toISOString().slice(0, 16)}
+                min={getMinPickupDate()}
                 className={errors.scheduled_pickup ? 'error' : ''}
                 required
               />
@@ -485,7 +499,6 @@ function BookingForm() {
                 value={formData.scheduled_return}
                 onChange={handleChange}
                 min={formData.scheduled_pickup || undefined}
-                max={getMaxReturnDate()}
                 className={errors.scheduled_return ? 'error' : ''}
                 required
               />
