@@ -134,6 +134,45 @@ function BookingForm() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     
+    // Special handling for vehicle selection - auto-populate return date
+    if (name === 'vehicle_id' && value) {
+      const selectedVehicle = vehicles.find(v => v.id === parseInt(value));
+      
+      // If vehicle has upcoming booking, set return date to 1 day before
+      if (selectedVehicle?.upcoming_booking?.pickup_date) {
+        const nextBooking = new Date(selectedVehicle.upcoming_booking.pickup_date);
+        
+        // Set to 1 day before next booking at 5 PM
+        nextBooking.setDate(nextBooking.getDate() - 1);
+        nextBooking.setHours(17, 0, 0, 0);
+        
+        const year = nextBooking.getFullYear();
+        const month = String(nextBooking.getMonth() + 1).padStart(2, '0');
+        const day = String(nextBooking.getDate()).padStart(2, '0');
+        const hours = String(nextBooking.getHours()).padStart(2, '0');
+        const minutes = String(nextBooking.getMinutes()).padStart(2, '0');
+        const returnDate = `${year}-${month}-${day}T${hours}:${minutes}`;
+        
+        setFormData(prev => ({
+          ...prev,
+          vehicle_id: value,
+          scheduled_return: returnDate  // Auto-set return date
+        }));
+        
+        // Clear errors
+        if (errors.vehicle_id || errors.scheduled_return) {
+          setErrors(prev => ({ 
+            ...prev, 
+            vehicle_id: null,
+            scheduled_return: null 
+          }));
+        }
+        
+        return; // Exit early
+      }
+    }
+    
+    // Normal handling for other fields
     setFormData(prev => ({
       ...prev,
       [name]: value
@@ -154,6 +193,25 @@ function BookingForm() {
     const discount = parseFloat(parseNumber(formData.discount)) || 0;
     const additional = parseFloat(parseNumber(formData.additional_charges)) || 0;
     return fee + reservation + carwash - discount + additional;
+  };
+
+  const getMaxReturnDate = () => {
+    if (!formData.vehicle_id) return undefined;
+    
+    const vehicle = vehicles.find(v => v.id === parseInt(formData.vehicle_id));
+    if (!vehicle?.upcoming_booking?.pickup_date) return undefined;
+    
+    const maxDate = new Date(vehicle.upcoming_booking.pickup_date);
+    maxDate.setDate(maxDate.getDate() - 1);
+    maxDate.setHours(23, 59, 0, 0);
+    
+    const year = maxDate.getFullYear();
+    const month = String(maxDate.getMonth() + 1).padStart(2, '0');
+    const day = String(maxDate.getDate()).padStart(2, '0');
+    const hours = String(maxDate.getHours()).padStart(2, '0');
+    const minutes = String(maxDate.getMinutes()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
   };
 
   const handleSubmit = async (e) => {
@@ -411,6 +469,7 @@ function BookingForm() {
                 name="scheduled_pickup"
                 value={formData.scheduled_pickup}
                 onChange={handleChange}
+                min={new Date().toISOString().slice(0, 16)}
                 className={errors.scheduled_pickup ? 'error' : ''}
                 required
               />
@@ -425,6 +484,8 @@ function BookingForm() {
                 name="scheduled_return"
                 value={formData.scheduled_return}
                 onChange={handleChange}
+                min={formData.scheduled_pickup || undefined}
+                max={getMaxReturnDate()}
                 className={errors.scheduled_return ? 'error' : ''}
                 required
               />
