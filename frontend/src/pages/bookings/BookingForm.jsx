@@ -33,6 +33,7 @@ function BookingForm() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showOptionalFields, setShowOptionalFields] = useState(false);
 
   // Helper functions for thousand separator formatting
   const formatNumber = (num) => {
@@ -582,93 +583,114 @@ function BookingForm() {
             </div>
           )}
 
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="reservation_fee">Reservation Fee (₱) (Optional)</label>
-              <input
-                type="number"
-                id="reservation_fee"
-                name="reservation_fee"
-                value={formData.reservation_fee}
-                onChange={handleChange}
-                onKeyDown={(e) => {
-                  if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
-                  }
-                }}
-                className={errors.reservation_fee ? 'error' : ''}
-                placeholder="0"
-                step="1"
-                min="0"
-              />
-              {errors.reservation_fee && <span className="error-message">{errors.reservation_fee[0]}</span>}
-            </div>
+          {/* Toggle button for optional fields */}
+          <button
+            type="button"
+            onClick={() => setShowOptionalFields(!showOptionalFields)}
+            className="btn btn-secondary"
+            style={{
+              width: '100%',
+              marginTop: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem'
+            }}
+          >
+            {showOptionalFields ? '▼ Hide Optional Fees' : '▶ Show Optional Fees (Reservation, Carwash, Discount, etc.)'}
+          </button>
 
-            <div className="form-group">
-              <label htmlFor="carwash_fee">Carwash Fee (₱) (Optional)</label>
-              <input
-                type="number"
-                id="carwash_fee"
-                name="carwash_fee"
-                value={formData.carwash_fee}
-                onChange={handleChange}
-                onKeyDown={(e) => {
-                  if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
-                  }
-                }}
-                className={errors.carwash_fee ? 'error' : ''}
-                placeholder="0"
-                step="1"
-                min="0"
-              />
-              {errors.carwash_fee && <span className="error-message">{errors.carwash_fee[0]}</span>}
-            </div>
-          </div>
+          {showOptionalFields && (
+            <>
+              <div className="form-row" style={{ marginTop: '1rem' }}>
+                <div className="form-group">
+                  <label htmlFor="reservation_fee">Reservation Fee (₱) (Optional)</label>
+                  <input
+                    type="number"
+                    id="reservation_fee"
+                    name="reservation_fee"
+                    value={formData.reservation_fee}
+                    onChange={handleChange}
+                    onKeyDown={(e) => {
+                      if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    className={errors.reservation_fee ? 'error' : ''}
+                    placeholder="0"
+                    step="1"
+                    min="0"
+                  />
+                  {errors.reservation_fee && <span className="error-message">{errors.reservation_fee[0]}</span>}
+                </div>
 
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="discount">Discount (₱) (Optional)</label>
-              <input
-                type="number"
-                id="discount"
-                name="discount"
-                value={formData.discount}
-                onChange={handleChange}
-                onKeyDown={(e) => {
-                  if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
-                  }
-                }}
-                className={errors.discount ? 'error' : ''}
-                placeholder="0"
-                step="1"
-                min="0"
-              />
-              {errors.discount && <span className="error-message">{errors.discount[0]}</span>}
-            </div>
+                <div className="form-group">
+                  <label htmlFor="carwash_fee">Carwash Fee (₱) (Optional)</label>
+                  <input
+                    type="number"
+                    id="carwash_fee"
+                    name="carwash_fee"
+                    value={formData.carwash_fee}
+                    onChange={handleChange}
+                    onKeyDown={(e) => {
+                      if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    className={errors.carwash_fee ? 'error' : ''}
+                    placeholder="0"
+                    step="1"
+                    min="0"
+                  />
+                  {errors.carwash_fee && <span className="error-message">{errors.carwash_fee[0]}</span>}
+                </div>
+              </div>
 
-            <div className="form-group">
-              <label htmlFor="additional_charges">Additional Charges (₱) (Optional)</label>
-              <input
-                type="number"
-                id="additional_charges"
-                name="additional_charges"
-                value={formData.additional_charges}
-                onChange={handleChange}
-                onKeyDown={(e) => {
-                  if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
-                  }
-                }}
-                className={errors.additional_charges ? 'error' : ''}
-                placeholder="0"
-                step="1"
-                min="0"
-              />
-              {errors.additional_charges && <span className="error-message">{errors.additional_charges[0]}</span>}
-            </div>
-          </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="discount">Discount (₱) (Optional)</label>
+                  <input
+                    type="number"
+                    id="discount"
+                    name="discount"
+                    value={formData.discount}
+                    onChange={handleChange}
+                    onKeyDown={(e) => {
+                      if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    className={errors.discount ? 'error' : ''}
+                    placeholder="0"
+                    step="1"
+                    min="0"
+                  />
+                  {errors.discount && <span className="error-message">{errors.discount[0]}</span>}
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="additional_charges">Additional Charges (₱) (Optional)</label>
+                  <input
+                    type="number"
+                    id="additional_charges"
+                    name="additional_charges"
+                    value={formData.additional_charges}
+                    onChange={handleChange}
+                    onKeyDown={(e) => {
+                      if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    className={errors.additional_charges ? 'error' : ''}
+                    placeholder="0"
+                    step="1"
+                    min="0"
+                  />
+                  {errors.additional_charges && <span className="error-message">{errors.additional_charges[0]}</span>}
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="total-display">
             <strong>Total Amount: ₱{formatNumber(calculateTotal())}</strong>
