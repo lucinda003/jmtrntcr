@@ -675,23 +675,25 @@ function BookingForm() {
           </div>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="status">Status *</label>
-          <select
-            id="status"
-            name="status"
-            value={formData.status}
-            onChange={handleChange}
-            className={errors.status ? 'error' : ''}
-            required
-          >
-            <option value="scheduled">Scheduled</option>
-            <option value="ongoing">Ongoing</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          {errors.status && <span className="error-message">{errors.status[0]}</span>}
-        </div>
+        {isEditMode && (
+          <div className="form-group">
+            <label htmlFor="status">Status *</label>
+            <select
+              id="status"
+              name="status"
+              value={formData.status}
+              onChange={handleChange}
+              className={errors.status ? 'error' : ''}
+              required
+            >
+              <option value="scheduled">Scheduled</option>
+              <option value="ongoing">Ongoing</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            {errors.status && <span className="error-message">{errors.status[0]}</span>}
+          </div>
+        )}
 
         <div className="form-group">
           <label htmlFor="notes">Notes (Optional)</label>
