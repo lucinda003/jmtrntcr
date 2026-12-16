@@ -375,11 +375,11 @@ function BookingForm() {
         {/* Customer Information Section */}
         <div style={{ 
           background: '#f8f9fa', 
-          padding: '1.5rem', 
+          padding: '1rem', 
           borderRadius: '8px', 
           marginBottom: '0' 
         }}>
-          <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Customer Information</h3>
+          <h3 style={{ marginBottom: '0.5rem', color: '#667eea' }}>Customer Information</h3>
           
           <div className="form-group">
             <label htmlFor="customer_name">Customer Name *</label>
@@ -430,11 +430,11 @@ function BookingForm() {
         {/* Booking Details Section */}
         <div style={{ 
           background: '#f8f9fa', 
-          padding: '1.5rem', 
+          padding: '1rem', 
           borderRadius: '8px', 
           marginBottom: '0' 
         }}>
-          <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Booking Details</h3>
+          <h3 style={{ marginBottom: '0.5rem', color: '#667eea' }}>Booking Details</h3>
 
           <div className="form-group">
             <label htmlFor="vehicle_id">Vehicle *</label>
@@ -511,11 +511,11 @@ function BookingForm() {
         {/* Payment Section */}
         <div style={{ 
           background: '#f8f9fa', 
-          padding: '1.5rem', 
+          padding: '1rem', 
           borderRadius: '8px', 
           marginBottom: '0' 
         }}>
-          <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Payment Details</h3>
+          <h3 style={{ marginBottom: '0.5rem', color: '#667eea' }}>Payment Details</h3>
 
           <div className="form-group">
             <label htmlFor="rental_fee">Rental Fee (₱) *</label>
