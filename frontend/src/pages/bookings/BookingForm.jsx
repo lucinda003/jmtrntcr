@@ -363,7 +363,7 @@ function BookingForm() {
   }
 
   return (
-    <div className="form-container">
+    <div className="form-container" style={{ padding: 0 }}>
       <div className="page-header">
         <h1>{isEditMode ? 'Edit Booking' : 'New Booking'}</h1>
         <Link to="/bookings" className="btn btn-secondary">
