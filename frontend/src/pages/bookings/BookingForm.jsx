@@ -377,7 +377,7 @@ function BookingForm() {
           background: '#f8f9fa', 
           padding: '1.5rem', 
           borderRadius: '8px', 
-          marginBottom: '1.25rem' 
+          marginBottom: '0.75rem' 
         }}>
           <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Customer Information</h3>
           
@@ -432,7 +432,7 @@ function BookingForm() {
           background: '#f8f9fa', 
           padding: '1.5rem', 
           borderRadius: '8px', 
-          marginBottom: '1.25rem' 
+          marginBottom: '0.75rem' 
         }}>
           <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Booking Details</h3>
 
@@ -513,7 +513,7 @@ function BookingForm() {
           background: '#f8f9fa', 
           padding: '1.5rem', 
           borderRadius: '8px', 
-          marginBottom: '1.25rem' 
+          marginBottom: '0.75rem' 
         }}>
           <h3 style={{ marginBottom: '1rem', color: '#667eea' }}>Payment Details</h3>
 
