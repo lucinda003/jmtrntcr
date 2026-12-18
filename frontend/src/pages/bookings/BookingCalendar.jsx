@@ -160,7 +160,7 @@ function BookingCalendar() {
       <div className="page-header">
         <h1>Booking Calendar</h1>
         <Link to="/bookings" className="btn btn-secondary">
-          📋 List View
+          List View
         </Link>
       </div>
       <SkeletonCalendar />

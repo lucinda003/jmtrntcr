@@ -119,7 +119,7 @@ function BookingList() {
         <h1>Bookings</h1>
         <div className="header-actions">
           <Link to="/bookings/calendar" className="btn btn-secondary">
-            📅 Calendar View
+            Calendar View
           </Link>
           <Link to="/bookings/create" className="btn btn-primary">
             + New Booking
