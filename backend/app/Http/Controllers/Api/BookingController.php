@@ -20,9 +20,17 @@ class BookingController extends Controller
             $query->where('user_id', $request->user()->id);
         }
 
-        // Filter by status
-        if ($request->has('status') && $request->status != '') {
+        // Support exact status filters and grouped status tabs in the bookings list.
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
+        } elseif ($request->has('statuses')) {
+            $statuses = $request->input('statuses', []);
+            $statuses = is_array($statuses) ? $statuses : [$statuses];
+            $statuses = array_values(array_intersect(
+                $statuses,
+                ['scheduled', 'ongoing', 'completed', 'cancelled']
+            ));
+            $query->whereIn('status', $statuses);
         }
 
         // Filter by vehicle
