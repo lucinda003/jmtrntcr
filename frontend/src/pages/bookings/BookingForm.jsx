@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
 import SkeletonForm from '../../components/common/SkeletonForm';
+import './BookingForm.css';
 
 function BookingForm() {
   const { id } = useParams();
@@ -9,12 +10,9 @@ function BookingForm() {
   const isEditMode = !!id;
 
   const [formData, setFormData] = useState({
-    // Customer fields
     customer_name: '',
     customer_contact: '',
     customer_email: '',
-    
-    // Booking fields
     vehicle_id: '',
     destination: '',
     scheduled_pickup: '',
@@ -33,9 +31,8 @@ function BookingForm() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [showOptionalFields, setShowOptionalFields] = useState(false);
+  const [showOptionalFees, setShowOptionalFees] = useState(false);
 
-  // Helper functions for thousand separator formatting
   const formatNumber = (num) => {
     if (!num && num !== 0) return '';
     const numStr = num.toString().replace(/,/g, '');
@@ -57,7 +54,6 @@ function BookingForm() {
   const fetchVehicles = async () => {
     try {
       const response = await api.get('/vehicles');
-      // Handle both paginated and non-paginated responses
       const vehiclesData = response.data.data || response.data;
       setVehicles(vehiclesData);
     } catch (error) {
@@ -99,7 +95,6 @@ function BookingForm() {
 
       const formatDateForInput = (dateString) => {
         const date = new Date(dateString);
-        // Format to local datetime-local input format (YYYY-MM-DDTHH:mm)
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
@@ -136,20 +131,16 @@ function BookingForm() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     
-    // Special handling for vehicle selection - auto-populate pickup/return dates
     if (name === 'vehicle_id' && value) {
       const selectedVehicle = vehicles.find(v => v.id === parseInt(value));
       
-      // If vehicle has upcoming booking, set dates after last booking
       if (selectedVehicle?.upcoming_booking?.return_date) {
         const lastBookingReturn = new Date(selectedVehicle.upcoming_booking.return_date);
         
-        // Set pickup to 1 day after last booking return at 9 AM
         const pickupDate = new Date(lastBookingReturn);
         pickupDate.setDate(pickupDate.getDate() + 1);
         pickupDate.setHours(9, 0, 0, 0);
         
-        // Set return to 3 days after pickup at 5 PM (sample duration)
         const returnDate = new Date(pickupDate);
         returnDate.setDate(returnDate.getDate() + 3);
         returnDate.setHours(17, 0, 0, 0);
@@ -170,7 +161,6 @@ function BookingForm() {
           scheduled_return: formatDate(returnDate)
         }));
         
-        // Clear errors
         if (errors.vehicle_id || errors.scheduled_pickup || errors.scheduled_return) {
           setErrors(prev => ({ 
             ...prev, 
@@ -180,11 +170,10 @@ function BookingForm() {
           }));
         }
         
-        return; // Exit early
+        return;
       }
     }
     
-    // Normal handling for other fields
     setFormData(prev => ({
       ...prev,
       [name]: value
@@ -215,7 +204,6 @@ function BookingForm() {
       return new Date().toISOString().slice(0, 16);
     }
     
-    // Minimum pickup is 1 day after last booking return
     const minDate = new Date(vehicle.upcoming_booking.return_date);
     minDate.setDate(minDate.getDate() + 1);
     minDate.setHours(0, 0, 0, 0);
@@ -232,7 +220,6 @@ function BookingForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Prevent double submission
     if (submitting) return;
     
     setSubmitting(true);
@@ -241,19 +228,10 @@ function BookingForm() {
     try {
       let customerId;
       
-      console.log('[BookingForm] Starting submission...', {
-        isEditMode,
-        customerName: formData.customer_name,
-        customerContact: formData.customer_contact,
-        isMobile: window.innerWidth <= 768
-      });
-      
       if (isEditMode) {
-        // For edit mode, get existing customer and update their info
         const bookingResponse = await api.get(`/bookings/${id}`);
         customerId = bookingResponse.data.customer_id;
         
-        // Update customer information
         const customerData = {
           name: formData.customer_name,
           contact_number: formData.customer_contact,
@@ -261,7 +239,6 @@ function BookingForm() {
         };
         await api.put(`/customers/${customerId}`, customerData);
       } else {
-        // For new booking, check if customer exists first
         try {
           const findResponse = await api.get('/customers/find', {
             params: {
@@ -271,15 +248,12 @@ function BookingForm() {
           });
           
           if (findResponse.data) {
-            // Customer exists, use existing ID
             customerId = findResponse.data.id;
           }
         } catch (findError) {
-          // Customer not found or error, will create new below
-          console.log('Customer lookup failed or not found, will create new');
+          console.log('Customer not found, will create new');
         }
         
-        // If no customer ID yet, create new customer
         if (!customerId) {
           const customerData = {
             name: formData.customer_name,
@@ -292,14 +266,10 @@ function BookingForm() {
         }
       }
 
-      // Validate customerId before proceeding
       if (!customerId) {
         throw new Error('Failed to create or find customer. Please try again.');
       }
-      
-      console.log('[BookingForm] Customer ID obtained:', customerId);
 
-      // Then create/update booking
       const bookingData = {
         customer_id: customerId,
         vehicle_id: formData.vehicle_id,
@@ -322,17 +292,14 @@ function BookingForm() {
         await api.post('/bookings', bookingData);
       }
       
-      // Show success message and wait 5 seconds before redirect
       const isMobile = window.innerWidth <= 768;
       
       if (isMobile) {
-        // Mobile: instant redirect with toast-like message
         navigate('/bookings', { 
           replace: true,
           state: { message: 'Booking saved successfully!' }
         });
       } else {
-        // Desktop: show alert with delay
         alert('Booking saved successfully! Redirecting in 5 seconds...');
         await new Promise(resolve => setTimeout(resolve, 5000));
         navigate('/bookings', { replace: true });
@@ -363,90 +330,76 @@ function BookingForm() {
   }
 
   return (
-    <div className="form-container">
-      <div className="page-header">
-        <h1>{isEditMode ? 'Edit Booking' : 'New Booking'}</h1>
-        <Link to="/bookings" className="btn btn-secondary">
+    <div className="minimal-booking-container">
+      {/* Page Header */}
+      <div className="minimal-page-header">
+        <div className="minimal-header-content">
+          <h1 className="minimal-page-title">{isEditMode ? 'Edit Booking' : 'New Booking'}</h1>
+          <p className="minimal-page-subtitle">
+            {isEditMode ? 'Update vehicle rental reservation details' : 'Create and manage a new vehicle reservation'}
+          </p>
+        </div>
+        <Link to="/bookings" className="minimal-back-link">
           Back to List
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} className="form">
-        {/* Customer Information Section */}
-        <div style={{ 
-          background: '#f8f9fa', 
-          padding: '1rem', 
-          borderRadius: '8px', 
-          marginBottom: '0' 
-        }}>
-          <h3 style={{ marginBottom: '0.5rem', color: '#667eea' }}>Customer Information</h3>
+      <form onSubmit={handleSubmit}>
+        {/* Customer Information */}
+        <div className="minimal-form-section">
+          <h2 className="minimal-section-title">Customer Information</h2>
           
-          <div className="form-group">
-            <label htmlFor="customer_name">Customer Name *</label>
+          <div className="minimal-form-group">
+            <label htmlFor="customer_name" className="minimal-label">
+              Customer Name<span className="required">*</span>
+            </label>
             <input
               type="text"
               id="customer_name"
               name="customer_name"
               value={formData.customer_name}
               onChange={handleChange}
-              className={errors.name ? 'error' : ''}
-              placeholder="e.g., Juan dela Cruz"
+              className={`minimal-input ${errors.name ? 'error' : ''}`}
+              placeholder="Enter customer full name"
               required
             />
-            {errors.name && <span className="error-message">{errors.name[0]}</span>}
+            {errors.name && <span className="minimal-error">{errors.name[0]}</span>}
           </div>
 
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="customer_contact">Contact Number (Optional)</label>
-              <input
-                type="text"
-                id="customer_contact"
-                name="customer_contact"
-                value={formData.customer_contact}
-                onChange={handleChange}
-                className={errors.contact_number ? 'error' : ''}
-                placeholder="e.g., 0917-123-4567"
-              />
-              {errors.contact_number && <span className="error-message">{errors.contact_number[0]}</span>}
-            </div>
-
-            <div className="form-group" style={{ display: 'none' }}>
-              <label htmlFor="customer_email">Email (Optional)</label>
-              <input
-                type="email"
-                id="customer_email"
-                name="customer_email"
-                value={formData.customer_email}
-                onChange={handleChange}
-                className={errors.email ? 'error' : ''}
-                placeholder="e.g., juan@example.com"
-              />
-              {errors.email && <span className="error-message">{errors.email[0]}</span>}
-            </div>
+          <div className="minimal-form-group">
+            <label htmlFor="customer_contact" className="minimal-label">
+              Contact Number
+            </label>
+            <input
+              type="text"
+              id="customer_contact"
+              name="customer_contact"
+              value={formData.customer_contact}
+              onChange={handleChange}
+              className={`minimal-input ${errors.contact_number ? 'error' : ''}`}
+              placeholder="e.g., 0917-123-4567"
+            />
+            {errors.contact_number && <span className="minimal-error">{errors.contact_number[0]}</span>}
           </div>
         </div>
 
-        {/* Booking Details Section */}
-        <div style={{ 
-          background: '#f8f9fa', 
-          padding: '1rem', 
-          borderRadius: '8px', 
-          marginBottom: '0' 
-        }}>
-          <h3 style={{ marginBottom: '0.5rem', color: '#667eea' }}>Booking Details</h3>
+        {/* Booking Details */}
+        <div className="minimal-form-section">
+          <h2 className="minimal-section-title">Booking Details</h2>
 
-          <div className="form-group">
-            <label htmlFor="vehicle_id">Vehicle *</label>
+          <div className="minimal-form-group">
+            <label htmlFor="vehicle_id" className="minimal-label">
+              Vehicle<span className="required">*</span>
+            </label>
             <select
               id="vehicle_id"
               name="vehicle_id"
               value={formData.vehicle_id}
               onChange={handleChange}
-              className={errors.vehicle_id ? 'error' : ''}
+              className={`minimal-select ${errors.vehicle_id ? 'error' : ''}`}
               required
             >
-              <option value="">Select Vehicle</option>
+              <option value="">Select a vehicle</option>
               {vehicles.map(vehicle => (
                 <option 
                   key={vehicle.id} 
@@ -457,27 +410,31 @@ function BookingForm() {
                 </option>
               ))}
             </select>
-            {errors.vehicle_id && <span className="error-message">{errors.vehicle_id[0]}</span>}
+            {errors.vehicle_id && <span className="minimal-error">{errors.vehicle_id[0]}</span>}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="destination">Destination *</label>
+          <div className="minimal-form-group">
+            <label htmlFor="destination" className="minimal-label">
+              Destination<span className="required">*</span>
+            </label>
             <input
               type="text"
               id="destination"
               name="destination"
               value={formData.destination}
               onChange={handleChange}
-              className={errors.destination ? 'error' : ''}
-              placeholder="e.g., Baguio City"
+              className={`minimal-input ${errors.destination ? 'error' : ''}`}
+              placeholder="e.g., Baguio City, Tagaytay"
               required
             />
-            {errors.destination && <span className="error-message">{errors.destination[0]}</span>}
+            {errors.destination && <span className="minimal-error">{errors.destination[0]}</span>}
           </div>
 
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="scheduled_pickup">Scheduled Pickup *</label>
+          <div className="minimal-form-row">
+            <div className="minimal-form-group">
+              <label htmlFor="scheduled_pickup" className="minimal-label">
+                Scheduled Pickup<span className="required">*</span>
+              </label>
               <input
                 type="datetime-local"
                 id="scheduled_pickup"
@@ -485,14 +442,16 @@ function BookingForm() {
                 value={formData.scheduled_pickup}
                 onChange={handleChange}
                 min={getMinPickupDate()}
-                className={errors.scheduled_pickup ? 'error' : ''}
+                className={`minimal-input ${errors.scheduled_pickup ? 'error' : ''}`}
                 required
               />
-              {errors.scheduled_pickup && <span className="error-message">{errors.scheduled_pickup[0]}</span>}
+              {errors.scheduled_pickup && <span className="minimal-error">{errors.scheduled_pickup[0]}</span>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="scheduled_return">Scheduled Return *</label>
+            <div className="minimal-form-group">
+              <label htmlFor="scheduled_return" className="minimal-label">
+                Scheduled Return<span className="required">*</span>
+              </label>
               <input
                 type="datetime-local"
                 id="scheduled_return"
@@ -500,25 +459,22 @@ function BookingForm() {
                 value={formData.scheduled_return}
                 onChange={handleChange}
                 min={formData.scheduled_pickup || undefined}
-                className={errors.scheduled_return ? 'error' : ''}
+                className={`minimal-input ${errors.scheduled_return ? 'error' : ''}`}
                 required
               />
-              {errors.scheduled_return && <span className="error-message">{errors.scheduled_return[0]}</span>}
+              {errors.scheduled_return && <span className="minimal-error">{errors.scheduled_return[0]}</span>}
             </div>
           </div>
         </div>
 
-        {/* Payment Section */}
-        <div style={{ 
-          background: '#f8f9fa', 
-          padding: '1rem', 
-          borderRadius: '8px', 
-          marginBottom: '0' 
-        }}>
-          <h3 style={{ marginBottom: '0.5rem', color: '#667eea' }}>Payment Details</h3>
+        {/* Payment Details */}
+        <div className="minimal-form-section">
+          <h2 className="minimal-section-title">Payment Details</h2>
 
-          <div className="form-group">
-            <label htmlFor="rental_fee">Rental Fee (₱) *</label>
+          <div className="minimal-form-group">
+            <label htmlFor="rental_fee" className="minimal-label">
+              Rental Fee<span className="required">*</span>
+            </label>
             <input
               type="number"
               id="rental_fee"
@@ -530,21 +486,19 @@ function BookingForm() {
                   e.preventDefault();
                 }
               }}
-              className={errors.rental_fee ? 'error' : ''}
-              placeholder="0"
+              className={`minimal-input ${errors.rental_fee ? 'error' : ''}`}
+              placeholder="Enter rental fee amount"
               step="1"
               min="0"
               required
             />
-            {errors.rental_fee && <span className="error-message">{errors.rental_fee[0]}</span>}
+            {errors.rental_fee && <span className="minimal-error">{errors.rental_fee[0]}</span>}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="commission">
-              Commission (₱)
-              <small style={{ display: 'block', color: '#6b7280', marginTop: '0.25rem' }}>
-                Your share if consignee. Leave empty for owned vehicles.
-              </small>
+          <div className="minimal-form-group">
+            <label htmlFor="commission" className="minimal-label">
+              Commission
+              <span className="helper">Your share if consignee. Leave empty for owned vehicles.</span>
             </label>
             <input
               type="number"
@@ -553,58 +507,54 @@ function BookingForm() {
               value={formData.commission}
               onChange={handleChange}
               onKeyDown={(e) => {
-                // Prevent 'e', 'E', '+', '-' in number input
                 if (['e', 'E', '+', '-'].includes(e.key)) {
                   e.preventDefault();
                 }
               }}
-              className={errors.commission ? 'error' : ''}
-              placeholder="Optional"
+              className={`minimal-input ${errors.commission ? 'error' : ''}`}
+              placeholder="Optional commission amount"
               step="1"
               min="0"
             />
-            {errors.commission && <span className="error-message">{errors.commission[0]}</span>}
+            {errors.commission && <span className="minimal-error">{errors.commission[0]}</span>}
           </div>
 
           {formData.commission && formData.rental_fee && parseNumber(formData.commission) > 0 && (
-            <div style={{
-              background: '#f0f9ff',
-              padding: '1rem',
-              borderRadius: '8px',
-              marginBottom: '1rem',
-              border: '1px solid #bfdbfe'
-            }}>
-              <strong style={{ color: '#1e40af' }}>Commission Breakdown:</strong>
-              <div style={{ marginTop: '0.5rem', fontSize: '0.95rem' }}>
-                <div>Total Rental: ₱{formatNumber(formData.rental_fee)}</div>
-                <div>Your Commission: ₱{formatNumber(formData.commission)}</div>
-                <div>Owner's Share: ₱{formatNumber(parseNumber(formData.rental_fee) - parseNumber(formData.commission))}</div>
+            <div className="minimal-commission-box">
+              <div className="minimal-commission-title">Commission Breakdown</div>
+              <div className="minimal-commission-row">
+                <span>Total Rental</span>
+                <span>₱{formatNumber(formData.rental_fee)}</span>
+              </div>
+              <div className="minimal-commission-row">
+                <span>Your Commission</span>
+                <span>₱{formatNumber(formData.commission)}</span>
+              </div>
+              <div className="minimal-commission-row">
+                <span>Owner's Share</span>
+                <span>₱{formatNumber(parseNumber(formData.rental_fee) - parseNumber(formData.commission))}</span>
               </div>
             </div>
           )}
 
-          {/* Toggle button for optional fields */}
+          {/* Optional Fees Toggle */}
           <button
             type="button"
-            onClick={() => setShowOptionalFields(!showOptionalFields)}
-            className="btn btn-secondary"
-            style={{
-              width: '100%',
-              marginTop: '1rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem'
-            }}
+            onClick={() => setShowOptionalFees(!showOptionalFees)}
+            className={`minimal-toggle-fees ${showOptionalFees ? 'expanded' : ''}`}
           >
-            {showOptionalFields ? '▼ Hide Optional Fees' : '▶ Show Optional Fees'}
+            <span className="arrow">▶</span>
+            {showOptionalFees ? 'Hide Optional Fees' : 'Show Optional Fees'}
           </button>
 
-          {showOptionalFields && (
-            <>
-              <div className="form-row" style={{ marginTop: '1rem' }}>
-                <div className="form-group">
-                  <label htmlFor="reservation_fee">Reservation Fee (₱) (Optional)</label>
+          {/* Optional Fees */}
+          {showOptionalFees && (
+            <div className="minimal-optional-fees">
+              <div className="minimal-form-row">
+                <div className="minimal-form-group">
+                  <label htmlFor="reservation_fee" className="minimal-label">
+                    Reservation Fee
+                  </label>
                   <input
                     type="number"
                     id="reservation_fee"
@@ -616,16 +566,18 @@ function BookingForm() {
                         e.preventDefault();
                       }
                     }}
-                    className={errors.reservation_fee ? 'error' : ''}
+                    className={`minimal-input ${errors.reservation_fee ? 'error' : ''}`}
                     placeholder="0"
                     step="1"
                     min="0"
                   />
-                  {errors.reservation_fee && <span className="error-message">{errors.reservation_fee[0]}</span>}
+                  {errors.reservation_fee && <span className="minimal-error">{errors.reservation_fee[0]}</span>}
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="carwash_fee">Carwash Fee (₱) (Optional)</label>
+                <div className="minimal-form-group">
+                  <label htmlFor="carwash_fee" className="minimal-label">
+                    Carwash Fee
+                  </label>
                   <input
                     type="number"
                     id="carwash_fee"
@@ -637,18 +589,20 @@ function BookingForm() {
                         e.preventDefault();
                       }
                     }}
-                    className={errors.carwash_fee ? 'error' : ''}
+                    className={`minimal-input ${errors.carwash_fee ? 'error' : ''}`}
                     placeholder="0"
                     step="1"
                     min="0"
                   />
-                  {errors.carwash_fee && <span className="error-message">{errors.carwash_fee[0]}</span>}
+                  {errors.carwash_fee && <span className="minimal-error">{errors.carwash_fee[0]}</span>}
                 </div>
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="discount">Discount (₱) (Optional)</label>
+              <div className="minimal-form-row">
+                <div className="minimal-form-group">
+                  <label htmlFor="discount" className="minimal-label">
+                    Discount
+                  </label>
                   <input
                     type="number"
                     id="discount"
@@ -660,16 +614,18 @@ function BookingForm() {
                         e.preventDefault();
                       }
                     }}
-                    className={errors.discount ? 'error' : ''}
+                    className={`minimal-input ${errors.discount ? 'error' : ''}`}
                     placeholder="0"
                     step="1"
                     min="0"
                   />
-                  {errors.discount && <span className="error-message">{errors.discount[0]}</span>}
+                  {errors.discount && <span className="minimal-error">{errors.discount[0]}</span>}
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="additional_charges">Additional Charges (₱) (Optional)</label>
+                <div className="minimal-form-group">
+                  <label htmlFor="additional_charges" className="minimal-label">
+                    Additional Charges
+                  </label>
                   <input
                     type="number"
                     id="additional_charges"
@@ -681,71 +637,83 @@ function BookingForm() {
                         e.preventDefault();
                       }
                     }}
-                    className={errors.additional_charges ? 'error' : ''}
+                    className={`minimal-input ${errors.additional_charges ? 'error' : ''}`}
                     placeholder="0"
                     step="1"
                     min="0"
                   />
-                  {errors.additional_charges && <span className="error-message">{errors.additional_charges[0]}</span>}
+                  {errors.additional_charges && <span className="minimal-error">{errors.additional_charges[0]}</span>}
                 </div>
               </div>
-            </>
+            </div>
           )}
 
-          <div className="total-display">
-            <strong>Total Amount: ₱{formatNumber(calculateTotal())}</strong>
+          {/* Total Amount */}
+          <div className="minimal-total">
+            <span className="minimal-total-label">Total Amount</span>
+            <span className="minimal-total-amount">₱{formatNumber(calculateTotal())}</span>
           </div>
         </div>
 
+        {/* Status - Only in Edit Mode */}
         {isEditMode && (
-          <div className="form-group">
-            <label htmlFor="status">Status *</label>
-            <select
-              id="status"
-              name="status"
-              value={formData.status}
-              onChange={handleChange}
-              className={errors.status ? 'error' : ''}
-              required
-            >
-              <option value="scheduled">Scheduled</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-            {errors.status && <span className="error-message">{errors.status[0]}</span>}
+          <div className="minimal-form-section">
+            <h2 className="minimal-section-title">Booking Status</h2>
+            <div className="minimal-form-group">
+              <label htmlFor="status" className="minimal-label">
+                Status<span className="required">*</span>
+              </label>
+              <select
+                id="status"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                className={`minimal-select ${errors.status ? 'error' : ''}`}
+                required
+              >
+                <option value="scheduled">Scheduled</option>
+                <option value="ongoing">Ongoing</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              {errors.status && <span className="minimal-error">{errors.status[0]}</span>}
+            </div>
           </div>
         )}
 
-        <div className="form-group">
-          <label htmlFor="notes">Notes (Optional)</label>
-          <textarea
-            id="notes"
-            name="notes"
-            value={formData.notes}
-            onChange={handleChange}
-            className={errors.notes ? 'error' : ''}
-            placeholder="Additional notes about the booking..."
-            rows="4"
-          />
-          {errors.notes && <span className="error-message">{errors.notes[0]}</span>}
+        {/* Notes */}
+        <div className="minimal-form-section">
+          <h2 className="minimal-section-title">Additional Notes</h2>
+          <div className="minimal-form-group">
+            <label htmlFor="notes" className="minimal-label">
+              Notes
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              value={formData.notes}
+              onChange={handleChange}
+              className={`minimal-textarea ${errors.notes ? 'error' : ''}`}
+              placeholder="Add any additional information about this booking..."
+              rows="4"
+            />
+            {errors.notes && <span className="minimal-error">{errors.notes[0]}</span>}
+          </div>
         </div>
 
-        <div className="form-actions">
+        {/* Form Footer */}
+        <div className="minimal-form-footer">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="minimal-btn minimal-btn-primary"
             disabled={submitting}
-            style={{
-              opacity: submitting ? 0.6 : 1,
-              cursor: submitting ? 'not-allowed' : 'pointer'
-            }}
           >
+            {submitting && <span className="minimal-spinner"></span>}
             {submitting ? 'Saving...' : (isEditMode ? 'Update Booking' : 'Create Booking')}
           </button>
           <Link 
             to="/bookings" 
-            className="btn btn-secondary"
+            className="minimal-btn minimal-btn-secondary"
             style={{
               pointerEvents: submitting ? 'none' : 'auto',
               opacity: submitting ? 0.5 : 1
