@@ -1,4 +1,4 @@
-﻿/* Bookings list, styled to match the booking form */
+/* Bookings list, styled to match the booking form */
 .booking-list {
   --list-ink: #102936;
   --list-muted: #526978;
@@ -104,7 +104,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 0.6rem 0.75rem;
-  border: 1.5px solid #93a8af;
+  border: 2px solid #000;
   border-radius: 8px;
   background: #fff;
   color: var(--list-ink);
@@ -114,7 +114,7 @@
 .booking-list .filters input::placeholder { color: #687f8a; opacity: 1; }
 .booking-list .filters input:focus,
 .booking-list .filters select:focus {
-  border-color: var(--list-teal);
+  border-color: #000;
   outline: none;
   box-shadow: 0 0 0 3px rgba(8, 127, 120, 0.13);
 }
@@ -344,3 +344,60 @@
   .booking-detail-grid { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
   .booking-detail-footer .btn { width: 100%; }
 }
+
+/* Let the rounded table container provide the only outer border. */
+.booking-list .table { border: 0; }
+
+/* Apply the 2px black border only to visible controls and surfaces. */
+.booking-list > .page-header { border-bottom: 2px solid #000; }
+.booking-list .btn,
+.booking-list .filters,
+.booking-list .filters input,
+.booking-list .filters select,
+.booking-list .table-container,
+.booking-list .empty-state,
+.booking-list .pagination,
+.booking-view-tabs,
+.booking-view-tab,
+.booking-search-result,
+.booking-list-error,
+.booking-detail-dialog,
+.booking-detail-close,
+.booking-detail-grid > div {
+  border: 2px solid #000;
+}
+.booking-list .table th { border-bottom: 2px solid #000; }
+.booking-list .table td { border-bottom: 2px solid #000; }
+.booking-list .table tbody tr:last-child td { border-bottom: 0; }
+.booking-list .filters input:focus,
+.booking-list .filters select:focus { border-color: #000; }
+.booking-detail-header { border-bottom: 2px solid #000; }
+.booking-detail-footer { border-top: 2px solid #000; }
+
+/* Clear hover and selected states for Active / History tabs. */
+.booking-view-tab {
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.booking-view-tab:hover:not(.is-active) {
+  background: #dcebe8;
+  box-shadow: 0 2px 8px rgba(16, 41, 54, 0.1);
+  transform: translateY(-1px);
+}
+.booking-view-tab.is-active {
+  background: #087f78;
+  box-shadow: 0 3px 9px rgba(8, 127, 120, 0.22);
+}
+.booking-view-tab.is-active span { color: #fff; }
+.booking-view-tab.is-active small { color: #e4f4f1; }
+.booking-view-tab.is-active:hover { background: #06645f; }
+.booking-view-tab:focus-visible {
+  outline: 3px solid rgba(8, 127, 120, 0.28);
+  outline-offset: 2px;
+}
+
+/* Keep interactive borders black in hover and selected states. */
+.booking-list .badge { border-width: 2px; }
+.booking-list .btn-primary:hover { border-color: var(--list-teal-dark); }
+.booking-list .btn-secondary:hover { border-color: #000; }
+.booking-list .btn-danger:hover { border-color: #c24139; }
+.booking-view-tab.is-active { border-color: #06645f; }
