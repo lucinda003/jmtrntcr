@@ -161,13 +161,22 @@
 .booking-list .table tbody tr:last-child td { border-bottom: 0; }
 .booking-list .table td strong { color: var(--list-ink); font-weight: 700; }
 .booking-list .table td small { color: var(--list-muted); font-size: 0.82rem; }
-.booking-list .table .actions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+.booking-list .table td.actions {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: left;
   white-space: nowrap;
 }
-.booking-list .table .actions .btn { min-height: 34px; padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+.booking-list .table td.actions .btn {
+  display: inline-flex;
+  width: auto;
+  min-height: 34px;
+  margin-right: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+  vertical-align: middle;
+}
+.booking-list .table td.actions .btn:last-child { margin-right: 0; }
 .booking-list .badge {
   display: inline-flex;
   align-items: center;

@@ -11,6 +11,7 @@ import BookingForm from './pages/bookings/BookingForm';
 import BookingCalendar from './pages/bookings/BookingCalendar';
 import UserManagement from './pages/admin/UserManagement';
 import './App.css';
+import './components/Navbar.css';
 
 function App() {
   return (

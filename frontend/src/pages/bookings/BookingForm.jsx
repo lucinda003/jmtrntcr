@@ -137,9 +137,9 @@ function BookingForm() {
       if (selectedVehicle?.upcoming_booking?.return_date) {
         const lastBookingReturn = new Date(selectedVehicle.upcoming_booking.return_date);
         
+        // Add 30-minute buffer after return time (same day allowed)
         const pickupDate = new Date(lastBookingReturn);
-        pickupDate.setDate(pickupDate.getDate() + 1);
-        pickupDate.setHours(9, 0, 0, 0);
+        pickupDate.setMinutes(pickupDate.getMinutes() + 30);
         
         const returnDate = new Date(pickupDate);
         returnDate.setDate(returnDate.getDate() + 3);
@@ -204,9 +204,9 @@ function BookingForm() {
       return new Date().toISOString().slice(0, 16);
     }
     
+    // Add 30-minute buffer after return time (same day allowed)
     const minDate = new Date(vehicle.upcoming_booking.return_date);
-    minDate.setDate(minDate.getDate() + 1);
-    minDate.setHours(0, 0, 0, 0);
+    minDate.setMinutes(minDate.getMinutes() + 30);
     
     const year = minDate.getFullYear();
     const month = String(minDate.getMonth() + 1).padStart(2, '0');
